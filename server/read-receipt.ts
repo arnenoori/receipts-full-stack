@@ -1,5 +1,5 @@
+import { CATEGORIES } from '@/lib/categories'
 import { z } from 'zod'
-import { CATEGORIES } from './db/schema'
 import { AI_MODEL, openai } from './openai'
 
 const ReceiptPhotoSchema = z.object({

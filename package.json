@@ -29,7 +29,6 @@
     "@t3-oss/env-core": "^0.13.8",
     "@tanstack/react-query": "^4.44.0",
     "@tanstack/react-table": "^8.10.7",
-    "@tremor/react": "^3.18.7",
     "@trpc/client": "^10.45.4",
     "@trpc/react-query": "^10.45.4",
     "@trpc/server": "^10.45.4",
@@ -55,7 +54,6 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@headlessui/tailwindcss": "^0.2.2",
     "@ianvs/prettier-plugin-sort-imports": "^4.1.1",
     "@types/node": "^22",
     "@types/react": "^19",
@@ -73,10 +71,6 @@
     "typescript": "^5.2.2"
   },
   "overrides": {
-    "@tremor/react": {
-      "react": "$react",
-      "react-dom": "$react-dom"
-    },
     "@uploadthing/react": {
       "react": "$react"
     },

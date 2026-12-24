@@ -21,9 +21,8 @@ import { Separator } from '@/components/ui/separator'
 import Spinner from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
-import { snakeCaseToTitleCase } from '@/lib/utils'
+import { CATEGORIES, categoryLabel } from '@/lib/categories'
 import {
-  CATEGORIES,
   Purchase,
   Receipt,
   ReceiptExtractionSchema,
@@ -235,7 +234,7 @@ export default function PurchasesForm({
                           <SelectContent>
                             {CATEGORIES.map((category) => (
                               <SelectItem key={category} value={category}>
-                                {snakeCaseToTitleCase(category)}
+                                {categoryLabel(category)}
                               </SelectItem>
                             ))}
                           </SelectContent>

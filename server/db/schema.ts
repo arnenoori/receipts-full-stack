@@ -1,3 +1,4 @@
+import { CATEGORIES } from '@/lib/categories'
 import { relations, sql } from 'drizzle-orm'
 import {
   float,
@@ -60,25 +61,6 @@ export const SelectBudgetSchema = createSelectSchema(budgets)
 // ====================
 // Purchases
 // ====================
-
-export const CATEGORIES = [
-  'groceries',
-  'clothing_and_accessories',
-  'electronics',
-  'home_and_garden',
-  'health_and_beauty',
-  'entertainment',
-  'travel',
-  'automotive',
-  'services',
-  'gifts_and_special_occasions',
-  'education',
-  'fitness_and_sports',
-  'pets',
-  'office_supplies',
-  'financial_services',
-  'other',
-] as const
 
 // define table
 export const purchases = mysqlTable('purchases', {

@@ -179,16 +179,4 @@ export const receiptsRouter = createTRPCRouter({
 
       return { success: true }
     }),
-  getMyReceipts: protectedProcedure.query(async ({ ctx }) => {
-    const data = await ctx.db.query.receipts.findMany({
-      where: eq(receipts.userId, ctx.auth.userId),
-      with: {
-        purchases: true,
-      },
-    })
-
-    return data
-  }),
-
 })
-
