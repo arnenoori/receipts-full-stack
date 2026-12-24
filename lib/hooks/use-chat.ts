@@ -9,6 +9,7 @@ export function useChat() {
   const [error, setError] = useState<string>()
   const request = useRef<AbortController>(null)
 
+  /** Returns false when the question got no answer at all. */
   const ask = async (question: string) => {
     const history = [
       ...messages,
@@ -21,6 +22,7 @@ export function useChat() {
     setIsLoading(true)
 
     let answer = ''
+    let failed = false
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -40,6 +42,9 @@ export function useChat() {
     } catch (err) {
       // Stopping is a choice, not a failure
       if (!controller.signal.aborted) {
+        failed = !answer
+        // forget it, or every later question would send it along again
+        if (failed) setMessages(messages)
         setError(
           (!answer && err instanceof Error && err.message) ||
             'The answer was cut off. Please ask again.'
@@ -48,6 +53,7 @@ export function useChat() {
     } finally {
       if (request.current === controller) setIsLoading(false)
     }
+    return !failed
   }
 
   const stop = () => {

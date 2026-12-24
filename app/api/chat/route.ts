@@ -4,7 +4,8 @@ import { auth } from '@clerk/nextjs/server'
 import type { ChatCompletionMessageParam } from 'openai/resources'
 import { z } from 'zod'
 
-export const runtime = 'edge'
+// The first words can take a while when an answer needs a retry.
+export const maxDuration = 60
 
 // A question can need a few lookups, but never an endless chain of them.
 const MAX_LOOKUPS = 5
