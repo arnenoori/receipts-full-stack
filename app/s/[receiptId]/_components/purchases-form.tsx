@@ -153,11 +153,13 @@ export default function PurchasesForm({
           <h3 className="text-lg font-bold">Purchases</h3>
           <div className="flex flex-col gap-4">
             {fields.map((field, index) => (
-              <div className="flex flex-col gap-4 hover:ring-2 ring-gray-200 rounded-md p-4 transition-all">
+              <div
+                key={field.id}
+                className="flex flex-col gap-4 hover:ring-2 ring-gray-200 rounded-md p-4 transition-all"
+              >
                 <div className="flex flex-row gap-4">
                   <FormField
                     control={form.control}
-                    key={field.id}
                     name={`purchases.${index}.price`}
                     render={({ field }) => (
                       <FormItem className="flex-1">
@@ -178,7 +180,6 @@ export default function PurchasesForm({
                   />
                   <FormField
                     control={form.control}
-                    key={field.id}
                     name={`purchases.${index}.quantity`}
                     render={({ field }) => (
                       <FormItem className="flex-1">
@@ -200,7 +201,6 @@ export default function PurchasesForm({
                 </div>
                 <FormField
                   control={form.control}
-                  key={field.id}
                   name={`purchases.${index}.item`}
                   render={({ field }) => (
                     <FormItem className="flex-1">
@@ -219,7 +219,6 @@ export default function PurchasesForm({
                 <div className="flex gap-4 justify-end items-end">
                   <FormField
                     control={form.control}
-                    key={field.id}
                     name={`purchases.${index}.category`}
                     render={({ field }) => (
                       <FormItem className="flex-1">

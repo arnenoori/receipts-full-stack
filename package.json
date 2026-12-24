@@ -9,7 +9,8 @@
     "lint": "next lint",
     "check-types": "tsc --noEmit",
     "db:push": "dotenv -e .env.local -- drizzle-kit push:mysql",
-    "seed": "dotenv -e .env.local -- npx tsx scripts/seed.ts"
+    "seed": "dotenv -e .env.local -- npx tsx scripts/seed.ts",
+    "test": "tsx --test \"{app,lib,server,types}/**/*.test.ts\""
   },
   "dependencies": {
     "@clerk/nextjs": "^4.27.1",
@@ -126,6 +127,7 @@
     "prettier-plugin-tailwindcss": "^0.5.6",
     "tailwindcss": "^3.3.0",
     "ts-node": "^10.9.1",
+    "tsx": "^4.23.16",
     "typescript": "^5.2.2"
   }
 }
