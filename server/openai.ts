@@ -15,7 +15,8 @@ export const AI_MODEL = {
 
 export const openai = new OpenAI({
   apiKey: env.OPENAI_API_KEY,
-  timeout: 40_000,
+  // two tries have to fit in the 60 seconds a request may take
+  timeout: 25_000,
   maxRetries: 1,
 })
 
