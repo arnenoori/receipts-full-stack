@@ -58,6 +58,13 @@ export default function DataTable<TData>({
               {headerGroup.headers.map((header) => (
                 <TableHead
                   key={header.id}
+                  aria-sort={
+                    header.column.getIsSorted() === 'asc'
+                      ? 'ascending'
+                      : header.column.getIsSorted()
+                        ? 'descending'
+                        : undefined
+                  }
                   className={cn(
                     'h-10 px-0 pr-4 font-normal',
                     header.column.columnDef.meta?.className

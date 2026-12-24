@@ -73,15 +73,23 @@ export default function ColumnHeader<TData, TValue>({
                 {descending}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
+            {(column.getCanHide() || !table.getIsAllColumnsVisible()) && (
+              <DropdownMenuSeparator />
+            )}
           </>
         )}
-        <DropdownMenuItem
-          inset
-          onSelect={() => column.toggleVisibility(false)}
-        >
-          Hide this column
-        </DropdownMenuItem>
+        {column.getCanHide() && (
+          <DropdownMenuItem
+            inset
+            onSelect={() => {
+              column.toggleVisibility(false)
+              // once the menu has closed and its button is gone
+              setTimeout(() => document.querySelector('main')?.focus())
+            }}
+          >
+            Hide this column
+          </DropdownMenuItem>
+        )}
         {!table.getIsAllColumnsVisible() && (
           <DropdownMenuItem
             inset
