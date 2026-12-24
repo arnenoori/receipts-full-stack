@@ -20,6 +20,8 @@ test('falls back to defaults instead of failing on nonsense', () => {
   assert.deepEqual(parseTableState({}), defaults)
   for (const page of ['abc', '0', '-2', '1.5'])
     assert.equal(parseTableState({ page }).page, 1)
+  for (const pageSize of ['1e30', '101', '0'])
+    assert.equal(parseTableState({ pageSize }).pageSize, 10)
   assert.equal(parseTableState({ sortDirection: 'up' }).sortDirection, 'desc')
   assert.equal(parseTableState({ query: ['a', 'b'] }).query, undefined)
 })
