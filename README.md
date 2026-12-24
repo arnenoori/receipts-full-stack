@@ -23,14 +23,14 @@ The receipts in these pictures are made up.
 
 ## Run it
 
-You need Node 22 and accounts with [PlanetScale](https://planetscale.com), [Clerk](https://clerk.com), [UploadThing](https://uploadthing.com) and [OpenAI](https://platform.openai.com).
+You need Node 22 and accounts with [PlanetScale](https://planetscale.com), [Clerk](https://clerk.com), [UploadThing](https://uploadthing.com) and [OpenAI](https://platform.openai.com). In PlanetScale, create a MySQL database and turn on "Allow foreign key constraints" in its settings.
 
 ```sh
 git clone https://github.com/arnenoori/receipts-full-stack
 cd receipts-full-stack
 npm install
 cp .env.example .env.local   # then fill it in
-npm run db:push              # creates the tables in a new, empty database
+npm run db:push              # creates the tables in an empty database; answer Yes
 npm run dev
 ```
 
