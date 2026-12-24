@@ -1,6 +1,7 @@
 import { CATEGORIES } from '@/lib/categories'
 import { relations, sql } from 'drizzle-orm'
 import {
+  decimal,
   float,
   index,
   int,
@@ -70,7 +71,8 @@ export const purchases = mysqlTable(
     receiptId: varchar('receipt_id', { length: 36 })
       .notNull()
       .references(() => receipts.id, { onDelete: 'cascade' }),
-    price: float('price').notNull(),
+    // dollars and cents, exactly: a float only keeps six digits
+    price: decimal('price', { precision: 10, scale: 2, mode: 'number' }).notNull(),
     warrantyDate: timestamp('warranty_date'),
     item: varchar('item', { length: 256 }),
     returnDate: timestamp('return_date'),

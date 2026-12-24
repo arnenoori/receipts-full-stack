@@ -18,9 +18,8 @@ export const ReceiptSchema = z.object({
         // below zero is fine: coupons and returns
         price: z
           .number({ invalid_type_error: 'Add a price' })
-          // the database column keeps six digits
-          .min(-9_999.99, 'That is too low')
-          .max(9_999.99, 'Up to $9,999.99'),
+          .min(-999_999.99, 'That is too low')
+          .max(999_999.99, 'Up to $999,999.99'),
       })
     )
     .max(1000),
