@@ -2,6 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import type { FileRouter } from 'uploadthing/next'
 import { createUploadthing } from 'uploadthing/next'
 
+import { UNKNOWN_MERCHANT } from '@/lib/receipt'
 import { randomUUID } from 'crypto'
 import { db } from '../db'
 import { receipts } from '../db/schema'
@@ -22,12 +23,15 @@ export const ourFileRouter = {
       return { userId: userId }
     })
     .onUploadComplete(async ({ metadata, file }) => {
+      const receiptId = randomUUID()
       await db.insert(receipts).values({
         imageUrl: file.url,
         userId: metadata.userId,
-        merchant: 'Unknown',
-        id: randomUUID(),
+        merchant: UNKNOWN_MERCHANT,
+        id: receiptId,
       })
+      // the browser waits for this, then opens the receipt
+      return { receiptId }
     }),
 } satisfies FileRouter
 

@@ -10,7 +10,6 @@ import {
   varchar,
 } from 'drizzle-orm/mysql-core'
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
-import { z } from 'zod'
 
 export const DB_NAMESPACE = 'csc_480_'
 
@@ -118,16 +117,3 @@ export const SelectReceiptSchema = createSelectSchema(receipts)
 export const receiptsRelations = relations(receipts, ({ many }) => ({
   purchases: many(purchases),
 }))
-
-export const ReceiptExtractionSchema = z.object({
-  merchant: z.string().optional(),
-  description: z.string().optional(),
-  purchases: z.array(
-    z.object({
-      price: z.number(),
-      item: z.string().nullish(),
-      category: InsertPurchaseSchema.shape.category,
-      quantity: z.number(),
-    })
-  ),
-})

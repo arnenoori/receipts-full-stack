@@ -1,9 +1,7 @@
 import { getOrderByFunc } from '@/lib/tables'
-import {
-  ReceiptExtractionSchema,
-  purchases,
-  receipts,
-} from '@/server/db/schema'
+import { ReceiptSchema, ReceiptValues, UNKNOWN_MERCHANT } from '@/lib/receipt'
+import type { DBTransaction, DBType } from '@/server/db'
+import { purchases, receipts } from '@/server/db/schema'
 import { trpcBadRequestError, trpcNotFoundError } from '@/trpc/shared'
 import { TableStateSchema } from '@/types/table-types'
 import { SQL, and, countDistinct, eq, getTableColumns, like } from 'drizzle-orm'
@@ -14,6 +12,63 @@ import { explainAiError } from '@/server/openai'
 import { readReceiptPhoto } from '@/server/read-receipt'
 import { TRPCError } from '@trpc/server'
 import { randomUUID } from 'crypto'
+
+async function findOwnReceipt(
+  ctx: { db: DBType; auth: { userId: string } },
+  receiptId: string
+) {
+  const receipt = await ctx.db.query.receipts.findFirst({
+    where: and(
+      eq(receipts.id, receiptId),
+      eq(receipts.userId, ctx.auth.userId)
+    ),
+  })
+  if (!receipt) throw trpcNotFoundError("Couldn't find receipt")
+  return receipt
+}
+
+async function readPhoto(imageUrl: string) {
+  const read = await readReceiptPhoto(imageUrl).catch((error) => {
+    console.error('Could not read a receipt', error)
+    throw new TRPCError({
+      code: 'INTERNAL_SERVER_ERROR',
+      message: explainAiError(error),
+    })
+  })
+
+  if (!read.merchant && read.purchases.length === 0) {
+    throw trpcBadRequestError(
+      "That photo doesn't look like a receipt. You can still fill it in yourself."
+    )
+  }
+
+  return read
+}
+
+/** Runs in a transaction: a failure halfway must not cost anyone their items. */
+async function saveReceipt(
+  tx: DBTransaction,
+  receiptId: string,
+  { merchant, description, purchases: items }: ReceiptValues
+) {
+  await tx
+    .update(receipts)
+    .set({
+      merchant: merchant || UNKNOWN_MERCHANT,
+      description,
+      // MySQL leaves this alone when only the items changed
+      updatedAt: new Date(),
+    })
+    .where(eq(receipts.id, receiptId))
+
+  await tx.delete(purchases).where(eq(purchases.receiptId, receiptId))
+
+  if (items.length > 0) {
+    await tx
+      .insert(purchases)
+      .values(items.map((item) => ({ id: randomUUID(), receiptId, ...item })))
+  }
+}
 
 export const receiptsRouter = createTRPCRouter({
   getReceipts: protectedProcedure
@@ -94,89 +149,39 @@ export const receiptsRouter = createTRPCRouter({
 
       return { successs: true }
     }),
+  /** Read the photo for the form. Nothing is saved until the person saves. */
   extractReceiptData: protectedProcedure
-    .input(
-      z.object({
-        receiptId: z.string(),
-      })
-    )
+    .input(z.object({ receiptId: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const found = await ctx.db.query.receipts.findFirst({
-        where: and(
-          eq(receipts.id, input.receiptId),
-          eq(receipts.userId, ctx.auth.userId)
-        ),
-      })
+      const receipt = await findOwnReceipt(ctx, input.receiptId)
+      return readPhoto(receipt.imageUrl)
+    }),
+  /**
+   * Read the photo of a receipt that was just uploaded, and save what it says.
+   * Anything typed in the meantime wins.
+   */
+  fillNewReceipt: protectedProcedure
+    .input(z.object({ receiptId: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      const receipt = await findOwnReceipt(ctx, input.receiptId)
+      const data = await readPhoto(receipt.imageUrl)
 
-      if (!found) {
-        throw trpcNotFoundError("Couldn't find receipt")
-      }
-
-      const read = await readReceiptPhoto(found.imageUrl).catch((error) => {
-        console.error('Could not read a receipt', error)
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: explainAiError(error),
+      return ctx.db.transaction(async (tx) => {
+        const now = await tx.query.receipts.findFirst({
+          where: eq(receipts.id, receipt.id),
+          with: { purchases: true },
         })
+        if (now?.merchant !== UNKNOWN_MERCHANT || now.purchases.length > 0)
+          return { filled: false }
+        await saveReceipt(tx, receipt.id, data)
+        return { filled: true }
       })
-
-      if (!read.merchant && read.purchases.length === 0) {
-        throw trpcBadRequestError(
-          "That photo doesn't look like a receipt. You can still fill it in yourself."
-        )
-      }
-
-      return read
     }),
   updateReceipt: protectedProcedure
-    .input(
-      z.object({
-        data: ReceiptExtractionSchema,
-        receiptId: z.string(),
-      })
-    )
+    .input(z.object({ data: ReceiptSchema, receiptId: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const found = await ctx.db.query.receipts.findFirst({
-        where: and(
-          eq(receipts.id, input.receiptId),
-          eq(receipts.userId, ctx.auth.userId)
-        ),
-      })
-
-      if (!found) {
-        throw trpcNotFoundError("Couldn't find receipt")
-      }
-
-      await ctx.db
-        .update(receipts)
-        .set({
-          merchant: input.data.merchant ?? 'Unknown Merchant',
-          description: input.data.description,
-        })
-        .where(
-          and(
-            eq(receipts.id, input.receiptId),
-            eq(receipts.userId, ctx.auth.userId)
-          )
-        )
-
-      // delete all purchases
-      await ctx.db
-        .delete(purchases)
-        .where(eq(purchases.receiptId, input.receiptId))
-
-      // insert new purchases
-      await ctx.db.insert(purchases).values(
-        input.data.purchases.map((purchase) => ({
-          id: randomUUID(),
-          receiptId: input.receiptId,
-          price: purchase.price,
-          category: purchase.category,
-          item: purchase.item,
-          quantity: purchase.quantity,
-        }))
-      )
-
+      const receipt = await findOwnReceipt(ctx, input.receiptId)
+      await ctx.db.transaction((tx) => saveReceipt(tx, receipt.id, input.data))
       return { success: true }
     }),
 })
