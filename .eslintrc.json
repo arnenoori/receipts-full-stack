@@ -1,5 +1,4 @@
 {
   "root": true,
-  "extends": "next/core-web-vitals",
-  "ignorePatterns": ["backend-old", "cypress", "tests"]
+  "extends": "next/core-web-vitals"
 }
