@@ -74,6 +74,12 @@ export default clerkMiddleware(async (auth, req) => {
 export const config = {
   // The home page (an empty path after the slash) is left out: it needs no
   // login, and Clerk would otherwise answer first-time visitors with a blank
-  // page and search engines with an error.
-  matcher: ['/((?!$|.+\\.[\\w]+$|_next).*)', '/(api|trpc)(.*)'],
+  // page and search engines with an error. The first entry also skips anything
+  // that looks like a file, so list /s again: a receipt address with a dot in
+  // it still needs a login.
+  matcher: [
+    '/((?!$|.+\\.[\\w]+$|_next).*)',
+    '/s/(.*)',
+    '/(api|trpc)(.*)',
+  ],
 }
