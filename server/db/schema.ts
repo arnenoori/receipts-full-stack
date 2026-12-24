@@ -2,6 +2,7 @@ import { CATEGORIES } from '@/lib/categories'
 import { relations, sql } from 'drizzle-orm'
 import {
   float,
+  index,
   int,
   mysqlEnum,
   mysqlTableCreator,
@@ -62,16 +63,22 @@ export const SelectBudgetSchema = createSelectSchema(budgets)
 // ====================
 
 // define table
-export const purchases = mysqlTable('purchases', {
-  id: varchar('id', { length: 36 }).primaryKey(),
-  receiptId: varchar('receipt_id', { length: 36 }).notNull(),
-  price: float('price').notNull(),
-  warrantyDate: timestamp('warranty_date'),
-  item: varchar('item', { length: 256 }),
-  returnDate: timestamp('return_date'),
-  category: mysqlEnum('category', CATEGORIES),
-  quantity: int('quantity').notNull().default(1),
-})
+export const purchases = mysqlTable(
+  'purchases',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    receiptId: varchar('receipt_id', { length: 36 })
+      .notNull()
+      .references(() => receipts.id, { onDelete: 'cascade' }),
+    price: float('price').notNull(),
+    warrantyDate: timestamp('warranty_date'),
+    item: varchar('item', { length: 256 }),
+    returnDate: timestamp('return_date'),
+    category: mysqlEnum('category', CATEGORIES),
+    quantity: int('quantity').notNull().default(1),
+  },
+  (table) => [index('purchases_receipt_id_idx').on(table.receiptId)]
+)
 
 // define types
 export type Purchase = typeof purchases.$inferSelect
@@ -92,20 +99,27 @@ export const purchasesRelations = relations(purchases, ({ one, many }) => ({
 // ====================
 
 // define table
-export const receipts = mysqlTable('receipts', {
-  id: varchar('id', { length: 36 }).primaryKey(),
-  imageUrl: varchar('image_url', { length: 256 }).notNull(),
-  createdAt: timestamp('created_at')
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp('updated_at')
-    .default(sql`CURRENT_TIMESTAMP`)
-    .onUpdateNow()
-    .notNull(),
-  userId: varchar('user_id', { length: 256 }).notNull(),
-  merchant: varchar('merchant', { length: 256 }).notNull(),
-  description: text('description'),
-})
+export const receipts = mysqlTable(
+  'receipts',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    imageUrl: varchar('image_url', { length: 256 }).notNull(),
+    createdAt: timestamp('created_at')
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp('updated_at')
+      .default(sql`CURRENT_TIMESTAMP`)
+      .onUpdateNow()
+      .notNull(),
+    userId: varchar('user_id', { length: 256 }).notNull(),
+    merchant: varchar('merchant', { length: 256 }).notNull(),
+    description: text('description'),
+  },
+  (table) => [
+    index('receipts_user_updated_idx').on(table.userId, table.updatedAt),
+    index('receipts_user_created_idx').on(table.userId, table.createdAt),
+  ]
+)
 
 // define types
 export type Receipt = typeof receipts.$inferSelect
