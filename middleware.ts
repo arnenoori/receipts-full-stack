@@ -15,8 +15,10 @@ const redirectToPath = (path: string, base: string): NextResponse => {
   return NextResponse.redirect(url)
 }
 
-const redirectToError = (req: NextRequest): NextResponse => {
-  return NextResponse.redirect('/404')
+// Unlisted paths stay closed: send them to an address that has no page, so
+// Next answers with app/not-found.tsx and a real 404 status.
+const showNotFound = (req: NextRequest): NextResponse => {
+  return NextResponse.rewrite(new URL('/not-found', req.url))
 }
 
 const redirectToHome = (req: NextRequest): NextResponse => {
@@ -45,7 +47,7 @@ export default authMiddleware({
     )
 
     if (!matchingPath) {
-      return redirectToError(req)
+      return showNotFound(req)
     }
 
     const permissions = getPermissions(matchingPath)

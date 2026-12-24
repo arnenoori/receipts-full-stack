@@ -40,6 +40,15 @@ export function trpcNotFoundError(message: string, cause?: unknown) {
   return new TRPCError({ code: 'NOT_FOUND', message, cause })
 }
 
+/** Did a call from `trpc/server` fail because the thing does not exist? */
+export function isNotFoundError(err: unknown) {
+  return (
+    err instanceof Error &&
+    err.cause instanceof TRPCError &&
+    err.cause.code === 'NOT_FOUND'
+  )
+}
+
 export function trpcAuthorizationError(message: string, cause?: unknown) {
   return new TRPCError({ code: 'UNAUTHORIZED', message, cause })
 }

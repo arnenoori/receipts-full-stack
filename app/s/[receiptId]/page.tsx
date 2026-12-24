@@ -1,7 +1,9 @@
 'use server'
 
 import { api } from '@/trpc/server'
+import { isNotFoundError } from '@/trpc/shared'
 import Image from 'next/image'
+import { notFound } from 'next/navigation'
 import PurchasesForm from './_components/purchases-form'
 
 export default async function ReceiptPage({
@@ -9,7 +11,10 @@ export default async function ReceiptPage({
 }: {
   params: { receiptId: string }
 }) {
-  const data = await api.receipts.getReceiptById.query(params)
+  const data = await api.receipts.getReceiptById.query(params).catch((err) => {
+    if (isNotFoundError(err)) notFound()
+    throw err
+  })
 
   return (
     <div className="flex gap-10 justify-start">
