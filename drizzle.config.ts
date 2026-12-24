@@ -8,10 +8,10 @@ if (!process.env.DATABASE_URL) {
 export default {
   schema: './server/db/schema.ts',
   out: './server/db/drizzle',
-  driver: 'mysql2',
+  dialect: 'mysql',
   strict: true,
   dbCredentials: {
-    uri: process.env.DATABASE_URL,
+    url: process.env.DATABASE_URL,
   },
   tablesFilter: DB_NAMESPACE + '*',
 } satisfies Config

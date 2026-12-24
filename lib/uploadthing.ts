@@ -1,6 +1,6 @@
 'use client'
 
-import { generateReactHelpers } from '@uploadthing/react/hooks'
+import { generateReactHelpers } from '@uploadthing/react'
 
 import type { OurFileRouter } from '@/server/uploadthing/core'
 

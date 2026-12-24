@@ -1,4 +1,4 @@
-import { auth } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 import type { FileRouter } from 'uploadthing/next'
 import { createUploadthing } from 'uploadthing/next'
 

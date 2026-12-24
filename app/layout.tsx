@@ -4,7 +4,8 @@ import { ThemeProvider } from '@/components/theme/theme-provider'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Toaster } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
-import { GeistMono, GeistSans } from 'geist/font'
+import { GeistMono } from 'geist/font/mono'
+import { GeistSans } from 'geist/font/sans'
 
 export const metadata = {
   title: 'Receipts',

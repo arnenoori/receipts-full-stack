@@ -12,7 +12,7 @@ import { ZodError } from 'zod'
 
 import { db } from '@/server/db'
 
-import { auth } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 
 /**
  * 1. CONTEXT
@@ -29,7 +29,7 @@ import { auth } from '@clerk/nextjs'
 export const createTRPCContext = async (opts: { headers: Headers }) => {
   return {
     db,
-    auth: auth(),
+    auth: await auth(),
     ...opts,
   }
 }

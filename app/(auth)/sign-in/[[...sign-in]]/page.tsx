@@ -8,19 +8,19 @@ import {
 } from '@/lib/paths'
 import { SignIn } from '@clerk/nextjs'
 
-export default function Page({
+export default async function Page({
   searchParams,
 }: {
-  searchParams: PathToSearchParamsMap[typeof AuthPath.SignIn]
+  searchParams: Promise<PathToSearchParamsMap[typeof AuthPath.SignIn]>
 }) {
   const redirectUrl =
-    searchParams.redirect ?? buildPath({ path: PrivatePath.Home })
+    (await searchParams).redirect ?? buildPath({ path: PrivatePath.Home })
 
   return (
     <div className="w-screen h-screen flex justify-center items-center gap-14 flex flex-col">
       <Logo withText={false} className="-mt-20" size="lg" />
       <SignIn
-        redirectUrl={redirectUrl}
+        forceRedirectUrl={redirectUrl}
         appearance={{
           elements: { ...ClerkStyledElements },
         }}
