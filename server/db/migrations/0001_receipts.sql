@@ -1,5 +1,5 @@
 -- RUN BEFORE MERGE, once, on the database the app uses.
--- PlanetScale: turn on "Foreign key constraints" in the database settings
+-- PlanetScale: turn on "Allow foreign key constraints" in the database settings
 -- first, or leave out the last statement. The app deletes a receipt's items
 -- itself, so it works either way.
 
