@@ -4,7 +4,6 @@ import { ThemeProvider } from '@/components/theme/theme-provider'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Toaster } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
-import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 
 export const metadata = {
@@ -24,7 +23,7 @@ export default function RootLayout({
       <body
         className={cn(
           'min-h-screen bg-background font-sans antialiased',
-          `${GeistSans.variable} ${GeistMono.variable}`
+          GeistSans.variable
         )}
       >
         <ThemeProvider
