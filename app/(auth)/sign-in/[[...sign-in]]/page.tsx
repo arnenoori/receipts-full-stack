@@ -21,6 +21,8 @@ export default async function Page({
       <Logo withText={false} className="-mt-20" size="lg" />
       <SignIn
         forceRedirectUrl={redirectUrl}
+        // a new person signing in with Google is signed up on the way
+        signUpForceRedirectUrl={redirectUrl}
         appearance={{
           elements: { ...ClerkStyledElements },
         }}
