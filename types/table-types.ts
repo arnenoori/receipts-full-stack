@@ -14,8 +14,8 @@ export const TableStateSchema = z.object({
  */
 const AddressTableStateSchema = z.object({
   query: z.string().optional().catch(undefined),
-  page: z.coerce.number().int().positive().catch(1),
-  pageSize: z.coerce.number().int().positive().catch(10),
+  page: z.coerce.number().int().positive().max(100_000).catch(1),
+  pageSize: z.coerce.number().int().positive().max(100).catch(10),
   sortBy: z.string().optional().catch(undefined),
   sortDirection: z.enum(['asc', 'desc']).catch('desc'),
 })
