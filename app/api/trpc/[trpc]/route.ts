@@ -23,7 +23,10 @@ const handler = (req: NextRequest) => {
     router: appRouter,
     createContext: () => createContext(req),
     onError: ({ path, error }) => {
-      if (env.NODE_ENV === 'development' || error.cause) {
+      if (
+        env.NODE_ENV === 'development' ||
+        error.code === 'INTERNAL_SERVER_ERROR'
+      ) {
         console.error(
           `❌ tRPC failed on ${path ?? '<no-path>'}: ${error.message}`,
           error.cause ?? ''
