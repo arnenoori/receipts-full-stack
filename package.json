@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "check-types": "tsc --noEmit",
-    "db:push": "dotenv -e .env.local -- drizzle-kit push",
+    "db:push": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs push",
     "test": "tsx --test \"{app,lib,server,types}/**/*.test.ts\""
   },
   "dependencies": {
