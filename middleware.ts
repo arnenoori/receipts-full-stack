@@ -74,5 +74,12 @@ export default authMiddleware({
 })
 
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)'],
+  // The first entry skips anything that looks like a file, so list /s again:
+  // a receipt address with a dot in it still needs a login.
+  matcher: [
+    '/((?!.+\\.[\\w]+$|_next).*)',
+    '/',
+    '/s/(.*)',
+    '/(api|trpc)(.*)',
+  ],
 }
