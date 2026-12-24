@@ -45,8 +45,15 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
+    // An unexpected error carries its own text, such as the SQL that failed.
+    // That belongs in the log, not on someone's screen.
+    const isUnexpected = error.code === 'INTERNAL_SERVER_ERROR' && error.cause
+
     return {
       ...shape,
+      message: isUnexpected
+        ? 'Something went wrong on our side. Please try again.'
+        : shape.message,
       data: {
         ...shape.data,
         zodError:
