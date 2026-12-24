@@ -28,6 +28,7 @@ import { api } from '@/trpc/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { PlusIcon, XIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { Control, useFieldArray, useForm, useWatch } from 'react-hook-form'
 
 // One line of the ledger. On a phone the item takes the first row, and the
@@ -62,13 +63,16 @@ function Total({ control }: { control: Control<ReceiptValues> }) {
 
 export default function ReceiptForm({
   receiptId,
+  version: openedVersion,
   values,
 }: {
   receiptId: string
+  version: Date
   values: ReceiptValues
 }) {
   const { toast } = useToast()
   const router = useRouter()
+  const [version, setVersion] = useState(openedVersion)
 
   const form = useForm<ReceiptValues>({
     resolver: zodResolver(ReceiptSchema),
@@ -79,6 +83,15 @@ export default function ReceiptForm({
     control,
     name: 'purchases',
   })
+
+  const removeItem = (index: number) => {
+    remove(index)
+    // keep the keyboard where it was: on the next cross, or on "Add item"
+    requestAnimationFrame(() => {
+      const next = Math.min(index, fields.length - 2)
+      document.getElementById(next < 0 ? 'add-item' : `remove-${next}`)?.focus()
+    })
+  }
 
   const read = api.receipts.extractReceiptData.useMutation({
     onSuccess: (data) => {
@@ -93,6 +106,8 @@ export default function ReceiptForm({
       toast({
         title: 'Filled in from the photo',
         description: 'Check it, then save.',
+        // the way back has to stay as long as it may be needed
+        duration: Infinity,
         action: (
           <ToastAction altText="Undo" onClick={() => fill(before)}>
             Undo
@@ -105,7 +120,8 @@ export default function ReceiptForm({
 
   const save = api.receipts.updateReceipt.useMutation({
     onError: (err) => toast({ description: err.message, status: 'error' }),
-    onSuccess: () => {
+    onSuccess: ({ version }) => {
+      setVersion(version)
       toast({ title: 'Receipt saved', variant: 'success' })
       router.refresh()
     },
@@ -115,7 +131,9 @@ export default function ReceiptForm({
     <Form {...form}>
       <form
         noValidate
-        onSubmit={form.handleSubmit((data) => save.mutate({ data, receiptId }))}
+        onSubmit={form.handleSubmit((data) => 
+          save.mutate({ data, receiptId, version })
+        )}
         className="flex flex-col gap-6"
       >
         <FormField
@@ -186,11 +204,14 @@ export default function ReceiptForm({
                 .filter(Boolean)
                 .join('. ')
               const name = `Item ${index + 1}`
+              const errorId = `item-${index}-error`
               return (
                 <li key={row.id} className="border-b py-1.5">
                   <div className={line}>
                     <Input
                       aria-label={`${name}, name`}
+                      aria-invalid={!!errors?.item}
+                      aria-describedby={message ? errorId : undefined}
                       placeholder="What did you buy?"
                       defaultValue={row.item}
                       className={cn(
@@ -203,9 +224,10 @@ export default function ReceiptForm({
                       type="button"
                       variant="ghost"
                       size="icon"
+                      id={`remove-${index}`}
                       aria-label={`Remove ${name.toLowerCase()}`}
                       className="text-muted-foreground sm:order-last"
-                      onClick={() => remove(index)}
+                      onClick={() => removeItem(index)}
                     >
                       <XIcon className="h-4 w-4" />
                     </Button>
@@ -238,6 +260,7 @@ export default function ReceiptForm({
                     <Input
                       aria-label={`${name}, quantity`}
                       aria-invalid={!!errors?.quantity}
+                      aria-describedby={message ? errorId : undefined}
                       type="number"
                       inputMode="numeric"
                       min={1}
@@ -250,6 +273,7 @@ export default function ReceiptForm({
                     <Input
                       aria-label={`${name}, price each`}
                       aria-invalid={!!errors?.price}
+                      aria-describedby={message ? errorId : undefined}
                       type="number"
                       inputMode="decimal"
                       step="0.01"
@@ -264,6 +288,7 @@ export default function ReceiptForm({
                   </div>
                   {message && (
                     <p
+                      id={errorId}
                       role="alert"
                       className="px-2 pb-1 text-sm text-destructive dark:text-red-400"
                     >
@@ -277,6 +302,7 @@ export default function ReceiptForm({
 
           <div className="flex items-center justify-between py-3">
             <Button
+              id="add-item"
               type="button"
               variant="ghost"
               size="sm"

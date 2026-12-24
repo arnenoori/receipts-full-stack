@@ -45,29 +45,49 @@ async function readPhoto(imageUrl: string) {
   return read
 }
 
-/** Runs in a transaction: a failure halfway must not cost anyone their items. */
+/**
+ * Runs in a transaction: a failure halfway must not cost anyone their items.
+ * Returns the time of the change, which also serves as the receipt's version.
+ */
 async function saveReceipt(
   tx: DBTransaction,
   receiptId: string,
   { merchant, description, purchases: items }: ReceiptValues
 ) {
+  // the column holds whole seconds
+  const updatedAt = new Date(Math.floor(Date.now() / 1000) * 1000)
   await tx
     .update(receipts)
-    .set({
-      merchant: merchant || UNKNOWN_MERCHANT,
-      description,
-      // MySQL leaves this alone when only the items changed
-      updatedAt: new Date(),
-    })
+    .set({ merchant: merchant || UNKNOWN_MERCHANT, description, updatedAt })
     .where(eq(receipts.id, receiptId))
 
   await tx.delete(purchases).where(eq(purchases.receiptId, receiptId))
 
   if (items.length > 0) {
-    await tx
-      .insert(purchases)
-      .values(items.map((item) => ({ id: randomUUID(), receiptId, ...item })))
+    // Items are always saved together, so ids that share a start and end in
+    // the line number keep them in the order of the receipt.
+    const batch = randomUUID().slice(0, 31)
+    await tx.insert(purchases).values(
+      items.map((item, line) => ({
+        id: `${batch}-${String(line).padStart(4, '0')}`,
+        receiptId,
+        ...item,
+      }))
+    )
   }
+
+  return updatedAt
+}
+
+/** Read a receipt and hold on to it, so two saves cannot cross. */
+async function lockReceipt(tx: DBTransaction, receiptId: string) {
+  const [receipt] = await tx
+    .select()
+    .from(receipts)
+    .where(eq(receipts.id, receiptId))
+    .for('update')
+  if (!receipt) throw trpcNotFoundError("Couldn't find receipt")
+  return receipt
 }
 
 export const receiptsRouter = createTRPCRouter({
@@ -129,6 +149,9 @@ export const receiptsRouter = createTRPCRouter({
         throw trpcNotFoundError("Couldn't find receipt")
       }
 
+      // the order they have on the receipt, see saveReceipt
+      item.purchases.sort((a, b) => (a.id < b.id ? -1 : 1))
+
       return item
     }),
   hardDeleteReceipt: protectedProcedure
@@ -157,31 +180,49 @@ export const receiptsRouter = createTRPCRouter({
       return readPhoto(receipt.imageUrl)
     }),
   /**
-   * Read the photo of a receipt that was just uploaded, and save what it says.
-   * Anything typed in the meantime wins.
+   * Save what a new photo says, right after the upload. Does nothing once
+   * someone has typed something themselves.
    */
   fillNewReceipt: protectedProcedure
-    .input(z.object({ receiptId: z.string() }))
+    .input(z.object({ data: ReceiptSchema, receiptId: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const receipt = await findOwnReceipt(ctx, input.receiptId)
-      const data = await readPhoto(receipt.imageUrl)
+      const { id } = await findOwnReceipt(ctx, input.receiptId)
 
       return ctx.db.transaction(async (tx) => {
-        const now = await tx.query.receipts.findFirst({
-          where: eq(receipts.id, receipt.id),
-          with: { purchases: true },
-        })
-        if (now?.merchant !== UNKNOWN_MERCHANT || now.purchases.length > 0)
-          return { filled: false }
-        await saveReceipt(tx, receipt.id, data)
-        return { filled: true }
+        const receipt = await lockReceipt(tx, id)
+        const items = await tx.$count(purchases, eq(purchases.receiptId, id))
+        const isNew =
+          receipt.merchant === UNKNOWN_MERCHANT &&
+          !receipt.description &&
+          items === 0
+        if (isNew) await saveReceipt(tx, id, input.data)
+        return { filled: isNew }
       })
     }),
   updateReceipt: protectedProcedure
-    .input(z.object({ data: ReceiptSchema, receiptId: z.string() }))
+    .input(
+      z.object({
+        data: ReceiptSchema,
+        receiptId: z.string(),
+        /** `updatedAt` of the receipt these changes were made to */
+        version: z.date(),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
-      const receipt = await findOwnReceipt(ctx, input.receiptId)
-      await ctx.db.transaction((tx) => saveReceipt(tx, receipt.id, input.data))
-      return { success: true }
+      const { id } = await findOwnReceipt(ctx, input.receiptId)
+
+      const version = await ctx.db.transaction(async (tx) => {
+        const receipt = await lockReceipt(tx, id)
+        if (receipt.updatedAt.getTime() !== input.version.getTime()) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message:
+              'This receipt has changed since you opened it. Reload the page to see the latest version, then make your changes again.',
+          })
+        }
+        return saveReceipt(tx, id, input.data)
+      })
+
+      return { version }
     }),
 })

@@ -40,6 +40,7 @@ export default async function ReceiptPage({
       </a>
       <ReceiptForm
         receiptId={receipt.id}
+        version={receipt.updatedAt}
         values={{
           merchant:
             receipt.merchant === UNKNOWN_MERCHANT ? '' : receipt.merchant,
