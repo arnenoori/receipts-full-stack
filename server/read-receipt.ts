@@ -67,12 +67,12 @@ export function parseReceiptAnswer(answer: string): ReceiptValues {
   )
 
   return {
-    merchant: merchant ?? '',
+    merchant: (merchant ?? '').slice(0, 256),
     description: description ?? '',
     purchases: purchases.map(({ item, price, quantity, category }) => {
       const whole = Number.isInteger(quantity)
       return {
-        item: item ?? '',
+        item: (item ?? '').slice(0, 256),
         category,
         price: cents(whole ? price : price * quantity),
         quantity: whole ? quantity : 1,

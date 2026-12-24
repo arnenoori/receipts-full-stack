@@ -9,7 +9,8 @@ export type CategoryMonth = {
   budget: number
 }
 
-const cents = (amount: number) => Math.round(amount * 100) / 100
+// "|| 0" turns a stray minus zero into a plain one
+const cents = (amount: number) => Math.round(amount * 100) / 100 || 0
 
 /** The first moment of this month and of the next one. Months run on UTC. */
 export function monthAround(now: Date) {
