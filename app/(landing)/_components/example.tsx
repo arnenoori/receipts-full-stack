@@ -59,7 +59,7 @@ export default function Example() {
           <p
             key={printed}
             data-line={line}
-            className="-mx-2 flex justify-between px-2 transition-colors"
+            className="flex justify-between"
           >
             <span>{printed}</span>
             <span>{(price * quantity).toFixed(2)}</span>
@@ -71,8 +71,8 @@ export default function Example() {
         </p>
       </div>
 
-      <div className="-mx-2 min-w-0 text-sm">
-        <div className="flex justify-between border-b px-2 pb-3">
+      <div className="min-w-0 text-sm">
+        <div className="flex justify-between border-b pb-3">
           <div>
             <p className="text-base font-medium">Trader Joe&apos;s</p>
             <p className="text-muted-foreground">Weekly groceries</p>
@@ -83,7 +83,7 @@ export default function Example() {
           <div
             key={item}
             data-line={line}
-            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b px-2 py-3 transition-colors sm:grid-cols-[minmax(0,1fr)_10rem_5rem]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b py-3 sm:grid-cols-[minmax(0,1fr)_10rem_5rem]"
           >
             <span className="truncate">
               {item}

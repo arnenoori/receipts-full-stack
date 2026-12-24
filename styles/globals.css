@@ -123,6 +123,9 @@ input[type='number']::-webkit-outer-spin-button {
   .paired-lines:has([data-line='1']:hover) [data-line='1'],
   .paired-lines:has([data-line='2']:hover) [data-line='2'],
   .paired-lines:has([data-line='3']:hover) [data-line='3'] {
-    background-color: hsl(var(--primary) / 0.15);
+    --mark: hsl(var(--primary) / 0.15);
+    background-color: var(--mark);
+    /* a little wider than the text, without moving anything */
+    box-shadow: -8px 0 var(--mark), 8px 0 var(--mark);
   }
 }
