@@ -77,7 +77,7 @@ export default function Pagination<TData>({
   )
 
   return (
-    <div className="mt-4 flex items-center justify-between px-2">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-y-3 px-2">
       {numSelected > 0 ? (
         <div className="flex-1 text-sm text-muted-foreground">
           {numSelected} of {table.getFilteredRowModel().rows.length} row(s)
