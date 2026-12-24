@@ -161,6 +161,8 @@ export const receiptsRouter = createTRPCRouter({
     .mutation(async ({ input, ctx }) => {
       const receipt = await findOwnReceipt(ctx, input.receiptId)
       await ctx.db.transaction(async (tx) => {
+        // same order as a save, so the two cannot block each other
+        await lockReceipt(tx, receipt.id)
         await tx.delete(purchases).where(eq(purchases.receiptId, receipt.id))
         await tx.delete(receipts).where(eq(receipts.id, receipt.id))
       })
