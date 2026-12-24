@@ -1,0 +1,10 @@
+// stand-in for OpenAI and the image host
+const http=require('http'),fs=require('fs'),p=require('path')
+const chunk=(res,d,f=null)=>res.write('data: '+JSON.stringify({id:'x',object:'chat.completion.chunk',created:1,model:'m',choices:[{index:0,delta:d,finish_reason:f}]})+'\n\n')
+http.createServer((q,r)=>{ if(q.method==='GET'){ const f=p.join(__dirname,'img',p.basename(q.url)); if(!fs.existsSync(f)){r.statusCode=404;return r.end()} r.setHeader('content-type','image/png'); return r.end(fs.readFileSync(f)) }
+ let b='';q.on('data',d=>b+=d).on('end',async()=>{ const j=JSON.parse(b); fs.appendFileSync(__dirname+'/openai.log',JSON.stringify({model:j.model,last:j.messages.at(-1)})+'\n')
+ if(j.stream){ r.setHeader('content-type','text/event-stream'); const last=j.messages.at(-1)
+  if(last.role==='user'&&/remaining|left/i.test(last.content)){ chunk(r,{role:'assistant',content:null,function_call:{name:'get_monthly_budget',arguments:''}}); chunk(r,{function_call:{arguments:'{"category":"'+(/health/.test(last.content)?"health_and_beauty":"groceries")+'","type":"remaining"}'}}); chunk(r,{},'function_call') }
+  else { const t=last.role==='function'?'Lookup result: '+last.content:'You spent the most on groceries this month, mostly at Trader Joe\'s and Costco. Your three largest purchases were:\n\n1. Bulk olive oil, $18.99\n2. Coffee beans, $14.49\n3. Salmon fillets, $13.27'; for(const w of t.split(/(?<= )/)){chunk(r,{content:w}); await new Promise(z=>setTimeout(z,process.env.SLOW?200:15))} chunk(r,{},'stop') }
+  r.end('data: [DONE]\n\n') }
+ else { r.setHeader('content-type','application/json'); const m=j.tools?{role:'assistant',content:null,tool_calls:[{id:'c',type:'function',function:{name:'extract_receipt_details',arguments:JSON.stringify({merchant:'Trader Joe\'s',description:'Weekly groceries',purchases:[{price:4.99,item:'Sourdough loaf',category:'groceries',quantity:1},{price:3.49,item:'Oat milk',category:'groceries',quantity:2}]})}}]}:{role:'assistant',content:'# receipt'}; r.end(JSON.stringify({id:'x',object:'chat.completion',choices:[{index:0,message:m,finish_reason:'stop'}]})) } }) }).listen(4999)

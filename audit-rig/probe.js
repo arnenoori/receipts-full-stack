@@ -1,0 +1,19 @@
+const {chromium}=require('playwright');const {execSync}=require('child_process');const B=process.argv[2]
+const sql=q=>execSync(`mariadb -N rig -e "${q}"`).toString().trim();const ID='00000000-0000-4000-8000-00000000000'
+;(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await c.addCookies([{name:'rig_user',value:'u1',url:B}])
+const T=async(n,f)=>{const p=await c.newPage();p.setDefaultTimeout(5000);try{console.log(n,'=>',JSON.stringify(await f(p)))}catch(e){console.log(n,'ERR',e.message.slice(0,200))}await p.close()}
+const toast=p=>p.locator('[role=status],li[data-state=open]').allInnerTexts()
+await Promise.all([
+T('save 4.99 price',async p=>{await p.goto(B+'/s/'+ID+'2');await p.locator('input[name="merchant"]').fill('Costco 2');await p.getByRole('button',{name:/submit|save/i}).click();await p.waitForTimeout(900);return {db:sql(`select merchant from csc_480_receipts where id='${ID}2'`),invalid:await p.$$eval('input:invalid',e=>e.map(x=>x.value+' '+x.validationMessage)),toast:await toast(p)}}),
+T('remove all items then save',async p=>{await p.goto(B+'/s/'+ID+'3');await p.locator('button.w-min').first().click();await p.getByRole('button',{name:/submit|save/i}).click();await p.waitForTimeout(900);return {items:sql(`select count(*) from csc_480_purchases where receipt_id='${ID}3'`),toast:await toast(p)}}),
+T('extract fills form',async p=>{await p.goto(B+'/s/'+ID+'4');await p.getByRole('button',{name:/extract/i}).click();await p.waitForTimeout(1500);return {vals:await p.$$eval('form input',e=>e.map(x=>x.value)),dbItems:sql(`select count(*) from csc_480_purchases where receipt_id='${ID}4'`)}}),
+T('stop button',async p=>{await p.goto(B+'/s/chat');await p.locator('textarea').fill('long');await p.keyboard.press('Enter');await p.waitForTimeout(150);let clicked=false;try{await p.getByRole('button',{name:'Stop'}).click({timeout:1500});clicked=true}catch{}await p.waitForTimeout(1500);return {clicked,text:(await p.locator('.justify-start .rounded-sm').allInnerTexts()).join('').slice(-40)}}),
+T('chat remaining',async p=>{await p.goto(B+'/s/chat');await p.locator('textarea').fill('How much grocery budget is left?');await p.keyboard.press('Enter');await p.waitForTimeout(2500);return (await p.locator('.justify-start .rounded-sm').allInnerTexts())}),
+T('budget decimal',async p=>{await p.goto(B+'/s/budget');await p.getByRole('tab',{name:/update/i}).click();const i=p.locator('input[name=groceries]');await i.fill('');await i.pressSequentially('40.5');const a=await i.inputValue();await i.fill('');await i.pressSequentially('abc');return [a,await i.inputValue()]}),
+T('row click',async p=>{await p.goto(B+'/s');await p.getByText('Weekly groceries').click();await p.waitForTimeout(800);return p.url()}),
+T('page=abc',async p=>{const r=await p.goto(B+'/s?page=abc');await p.waitForTimeout(500);return (await p.locator('body').innerText()).slice(0,120)}),
+T('delete keeps purchases',async p=>{await p.goto(B+'/s');await p.getByRole('row',{name:/Best Buy/}).getByRole('button').last().click();await p.getByRole('menuitem',{name:/delete/i}).click();await p.getByRole('button',{name:'Delete'}).click();await p.waitForTimeout(900);return {receipt:sql(`select count(*) from csc_480_receipts where id='${ID}7'`),orphans:sql(`select count(*) from csc_480_purchases where receipt_id='${ID}7'`)}}),
+]);
+const h=await (await fetch(B+'/s',{headers:{cookie:'rig_user=u1; __session=SECRETSESSION'}})).text();console.log('session cookie in html:',h.includes('SECRETSESSION'))
+for(const u of ['/api/chat','/api/trpc/budgets.getMyBudget','/s','/robots.txt','/s/budget/x']){const r=await fetch(B+u,{redirect:'manual',method:u=='/api/chat'?'POST':'GET',body:u=='/api/chat'?'{"messages":[]}':undefined});console.log('anon',u,r.status,r.headers.get('location'))}
+b.close()})()
