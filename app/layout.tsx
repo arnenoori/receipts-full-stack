@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils'
 import { TRPCReactProvider } from '@/trpc/react'
 import { ClerkProvider } from '@clerk/nextjs'
 import { GeistMono, GeistSans } from 'geist/font'
-import { cookies } from 'next/headers'
 
 export const metadata = {
   title: 'Receipts',
@@ -29,7 +28,7 @@ export default function RootLayout({
             `${GeistSans.variable} ${GeistMono.variable}`
           )}
         >
-          <TRPCReactProvider cookies={cookies().toString()}>
+          <TRPCReactProvider>
             <ThemeProvider
               attribute="class"
               defaultTheme="dark"
