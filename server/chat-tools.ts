@@ -1,5 +1,5 @@
 import { CATEGORIES, Category } from '@/lib/categories'
-import { and, desc, eq, getTableColumns } from 'drizzle-orm'
+import { and, desc, eq, getTableColumns, isNull, or } from 'drizzle-orm'
 import type { ChatCompletionTool } from 'openai/resources'
 import { z } from 'zod'
 import { db } from './db'
@@ -91,7 +91,12 @@ export async function runChatTool(userId: string, name: string, json: string) {
           receipts,
           and(eq(purchases.receiptId, receipts.id), eq(receipts.userId, userId))
         )
-        .where(eq(purchases.category, category))
+        .where(
+          // items without a category count as "other", as in the totals
+          category === 'other'
+            ? or(eq(purchases.category, category), isNull(purchases.category))
+            : eq(purchases.category, category)
+        )
         .orderBy(desc(receipts.createdAt))
         .limit(10)
     }
