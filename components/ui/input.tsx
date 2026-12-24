@@ -27,6 +27,9 @@ const SearchInput = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, ...props }, ref) => {
     return (
       <form
+        role="search"
+        // the list follows along while you type, so Enter has nothing to add
+        onSubmit={(e) => e.preventDefault()}
         className={cn(
           'relative flex gap-3 items-center h-10 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
           className
@@ -38,6 +41,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, InputProps>(
         <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <input
           ref={ref}
+          id="search"
           type="search"
           name="search"
           placeholder={props.placeholder ?? 'Search...'}
@@ -50,26 +54,4 @@ const SearchInput = React.forwardRef<HTMLInputElement, InputProps>(
 )
 SearchInput.displayName = 'SearchInput'
 
-const InputWithIcon = React.forwardRef<
-  HTMLInputElement,
-  InputProps & { icon: React.ReactNode }
->(({ className, icon, ...props }, ref) => {
-  return (
-    <div
-      className={cn(
-        'relative flex gap-3 items-center h-10 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
-        className
-      )}
-    >
-      {icon}
-      <input
-        ref={ref}
-        className="flex-1 h-full py-2 border-0 bg-transparent placeholder:text-muted-foreground focus:outline-none focus:ring-0"
-        {...props}
-      />
-    </div>
-  )
-})
-InputWithIcon.displayName = 'InputWithIcon'
-
-export { Input, InputWithIcon, SearchInput }
+export { Input, SearchInput }

@@ -4,7 +4,7 @@ import type { DBTransaction, DBType } from '@/server/db'
 import { purchases, receipts } from '@/server/db/schema'
 import { trpcBadRequestError, trpcNotFoundError } from '@/trpc/shared'
 import { TableStateSchema } from '@/types/table-types'
-import { SQL, and, asc, count, desc, eq, like } from 'drizzle-orm'
+import { SQL, and, asc, count, desc, eq, inArray, like, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { createTRPCRouter, protectedProcedure } from '../trpc'
 
@@ -96,7 +96,7 @@ export const receiptsRouter = createTRPCRouter({
     .query(async ({ input, ctx }) => {
       const orderBy = getOrderByFunc(receipts, {
         sortByColumnOptions: ['createdAt', 'updatedAt', 'merchant'],
-        defaultSortColumn: 'updatedAt',
+        defaultSortColumn: 'createdAt',
         input,
       })
 
@@ -124,7 +124,28 @@ export const receiptsRouter = createTRPCRouter({
           .where(and(...w)),
       ])
 
-      return { items, total: total?.count ?? 0 }
+      // what each receipt on this page adds up to
+      const sums = items.length
+        ? await ctx.db
+            .select({
+              receiptId: purchases.receiptId,
+              amount: sql<string>`sum(${purchases.price} * ${purchases.quantity})`,
+            })
+            .from(purchases)
+            .where(
+              inArray(
+                purchases.receiptId,
+                items.map((r) => r.id)
+              )
+            )
+            .groupBy(purchases.receiptId)
+        : []
+      const amounts = new Map(sums.map((s) => [s.receiptId, Number(s.amount)]))
+
+      return {
+        items: items.map((r) => ({ ...r, amount: amounts.get(r.id) ?? null })),
+        total: total?.count ?? 0,
+      }
     }),
   getReceiptById: protectedProcedure
     .input(

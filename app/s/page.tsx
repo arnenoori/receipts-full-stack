@@ -1,46 +1,111 @@
 import { Button } from '@/components/ui/button'
 import DataTable from '@/components/ui/data-table'
-import DataTableLoading from '@/components/ui/data-table/loading'
 import TableSearch from '@/components/ui/data-table/table-search'
 import UploadReceipt from '@/components/upload-receipt'
-import { PathToSearchParamsMap, PrivatePath } from '@/lib/paths'
+import { PathToSearchParamsMap, PrivatePath, buildPath } from '@/lib/paths'
 import { api } from '@/trpc/server'
 import { parseTableState } from '@/types/table-types'
-import { UploadIcon } from 'lucide-react'
+import Link from 'next/link'
 import { Suspense } from 'react'
 import receiptColumns from './_components/columns'
 
-async function Table({
-  searchParams,
-}: {
-  searchParams?: Promise<PathToSearchParamsMap[typeof PrivatePath.Home]>
-}) {
-  const discoveries = await api.receipts.getReceipts.query(
-    parseTableState(await searchParams)
-  )
+type SearchParams = PathToSearchParamsMap[typeof PrivatePath.Home]
 
-  return <DataTable columns={receiptColumns} data={discoveries} />
-}
+const upload = (
+  <UploadReceipt>
+    <Button>Upload receipt</Button>
+  </UploadReceipt>
+)
 
-export default async function DiscoveriesPage({
-  searchParams,
+function Message({
+  title,
+  detail,
+  children,
 }: {
-  searchParams?: Promise<PathToSearchParamsMap[typeof PrivatePath.Home]>
+  title: string
+  detail?: string
+  children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex gap-2">
-        <TableSearch placeholder="Search" className="min-w-0 flex-1" />
-        <UploadReceipt>
-          <Button>
-            <UploadIcon className="w-4 h-4 mr-2" />
-            Upload receipt
-          </Button>
-        </UploadReceipt>
-      </div>
-      <Suspense fallback={<DataTableLoading columns={receiptColumns} />}>
-        <Table searchParams={searchParams} />
-      </Suspense>
+    <div className="flex flex-col items-center gap-1 px-4 py-20 text-center">
+      <h2 className="max-w-full break-words text-lg font-medium">{title}</h2>
+      {detail && (
+        <p className="max-w-sm text-balance text-muted-foreground">{detail}</p>
+      )}
+      <div className="mt-4">{children}</div>
     </div>
+  )
+}
+
+function Toolbar() {
+  return (
+    <div className="mb-4 flex gap-2">
+      <TableSearch
+        placeholder="Search merchants"
+        className="min-w-0 flex-1 sm:max-w-xs"
+      />
+      <div className="ml-auto">{upload}</div>
+    </div>
+  )
+}
+
+async function Receipts({ searchParams }: { searchParams?: SearchParams }) {
+  const state = parseTableState(searchParams)
+  const receipts = await api.receipts.getReceipts.query(state)
+
+  if (receipts.total === 0 && !state.query) {
+    return (
+      <Message
+        title="No receipts yet"
+        detail="Upload a photo of one. We list what you bought, and your budget keeps count."
+      >
+        {upload}
+      </Message>
+    )
+  }
+
+  return (
+    <>
+      <Toolbar />
+      {receipts.items.length > 0 ? (
+        <DataTable columns={receiptColumns} data={receipts} />
+      ) : (
+        <Message
+          title={
+            receipts.total > 0
+              ? 'Nothing on this page'
+              : `No merchant matches “${state.query}”`
+          }
+        >
+          <Button asChild variant="outline">
+            <Link href={buildPath({ path: PrivatePath.Home })}>
+              Show all receipts
+            </Link>
+          </Button>
+        </Message>
+      )}
+    </>
+  )
+}
+
+export default async function ReceiptsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<SearchParams>
+}) {
+  return (
+    <>
+      <h1 className="sr-only">Receipts</h1>
+      <Suspense
+        fallback={
+          <>
+            <Toolbar />
+            <DataTable columns={receiptColumns} />
+          </>
+        }
+      >
+        <Receipts searchParams={await searchParams} />
+      </Suspense>
+    </>
   )
 }

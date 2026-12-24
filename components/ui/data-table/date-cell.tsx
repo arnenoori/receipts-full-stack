@@ -1,4 +1,6 @@
 import { formatDateToLocal } from '@/lib/utils'
+import Link from 'next/link'
+import DateText from '../date-text'
 import {
   Tooltip,
   TooltipContent,
@@ -6,23 +8,35 @@ import {
   TooltipTrigger,
 } from '../tooltip'
 
-type Props = {
-  date: Date | null
-}
-
-export default function DateCell({ date }: Props) {
-  if (!date) return '---'
-
+/** A date, with the exact time and the last change on hover. */
+export default function DateCell({
+  date,
+  changed,
+  href,
+}: {
+  date: Date
+  changed: Date
+  href: string
+}) {
   return (
-    <TooltipProvider delayDuration={50} skipDelayDuration={0}>
+    <TooltipProvider delayDuration={200}>
       <Tooltip>
-        <TooltipTrigger className="cursor-default">
-          <span className="whitespace-nowrap">{formatDateToLocal(date)}</span>
+        <TooltipTrigger asChild>
+          {/* Sits above the link that covers the row so it can be hovered, and
+              leads to the same place so a click still works. */}
+          <Link
+            href={href}
+            tabIndex={-1}
+            className="relative z-10 whitespace-nowrap py-4"
+          >
+            <DateText date={date} />
+          </Link>
         </TooltipTrigger>
-        <TooltipContent>
-          <span className="whitespace-nowrap">
-            {formatDateToLocal(date, { includeTime: true })}
-          </span>
+        <TooltipContent className="whitespace-nowrap tabular-nums">
+          <p>Added {formatDateToLocal(date, { includeTime: true })}</p>
+          {changed > date && (
+            <p>Changed {formatDateToLocal(changed, { includeTime: true })}</p>
+          )}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
