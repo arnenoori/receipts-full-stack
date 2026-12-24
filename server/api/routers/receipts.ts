@@ -4,17 +4,16 @@ import {
   purchases,
   receipts,
 } from '@/server/db/schema'
-import { trpcNotFoundError } from '@/trpc/shared'
+import { trpcBadRequestError, trpcNotFoundError } from '@/trpc/shared'
 import { TableStateSchema } from '@/types/table-types'
 import { SQL, and, countDistinct, eq, getTableColumns, like } from 'drizzle-orm'
 import { z } from 'zod'
 import { createTRPCRouter, protectedProcedure } from '../trpc'
 
-import { receiptExtractionTools } from '@/lib/prompts'
+import { explainAiError } from '@/server/openai'
+import { readReceiptPhoto } from '@/server/read-receipt'
+import { TRPCError } from '@trpc/server'
 import { randomUUID } from 'crypto'
-import OpenAI from 'openai'
-
-const openai = new OpenAI()
 
 export const receiptsRouter = createTRPCRouter({
   getReceipts: protectedProcedure
@@ -113,83 +112,21 @@ export const receiptsRouter = createTRPCRouter({
         throw trpcNotFoundError("Couldn't find receipt")
       }
 
-      // OCR the receipt
-      const response = await openai.chat.completions.create({
-        model: 'gpt-4-vision-preview',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: `Please write the contents of this receipt in Markdown. Make sure to include all key details.`,
-              },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: found.imageUrl,
-                },
-              },
-            ],
-          },
-        ],
-        max_tokens: 4000,
+      const read = await readReceiptPhoto(found.imageUrl).catch((error) => {
+        console.error('Could not read a receipt', error)
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: explainAiError(error),
+        })
       })
 
-      const assistant = response.choices[0]
-
-      if (!assistant || !assistant.message.content) {
-        throw new Error('No assistant response')
+      if (!read.merchant && read.purchases.length === 0) {
+        throw trpcBadRequestError(
+          "That photo doesn't look like a receipt. You can still fill it in yourself."
+        )
       }
 
-      console.log(assistant.message.content)
-
-      // Extract the receipt details
-      const secondResponse = await openai.chat.completions.create({
-        model: 'gpt-3.5-turbo',
-        tools: receiptExtractionTools,
-        tool_choice: {
-          type: 'function',
-          function: { name: 'extract_receipt_details' },
-        },
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: `Here is my receipt in Markdown:\n<receipt>\n${assistant.message.content}\n</receipt>\n\nPlease extract the receipt details`,
-              },
-            ],
-          },
-        ],
-      })
-
-      if (!secondResponse.choices[0]) {
-        throw new Error('No assistant response')
-      }
-
-      const responseMessage = secondResponse.choices[0].message
-      const toolCalls = responseMessage.tool_calls
-
-      if (!toolCalls) {
-        throw new Error('No tool calls')
-      }
-
-      console.log(toolCalls)
-
-      for (const toolCall of toolCalls) {
-        if (toolCall.function.name === 'extract_receipt_details') {
-          const parsed = ReceiptExtractionSchema.safeParse(
-            JSON.parse(toolCall.function.arguments)
-          )
-          if (!parsed.success) continue
-
-          return parsed.data
-        }
-      }
-
-      throw new Error('Failed to parse assistant response')
+      return read
     }),
   updateReceipt: protectedProcedure
     .input(
