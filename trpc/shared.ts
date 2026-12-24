@@ -48,7 +48,3 @@ export function isNotFoundError(err: unknown) {
     err.cause.code === 'NOT_FOUND'
   )
 }
-
-export function trpcAuthorizationError(message: string, cause?: unknown) {
-  return new TRPCError({ code: 'UNAUTHORIZED', message, cause })
-}

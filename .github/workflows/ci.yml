@@ -24,8 +24,6 @@ jobs:
       UPLOADTHING_SECRET: placeholder
       UPLOADTHING_APP_ID: placeholder
       OPENAI_API_KEY: placeholder
-      CYPRESS_INSTALL_BINARY: 0
-      PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 1
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v5
