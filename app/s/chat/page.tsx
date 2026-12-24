@@ -10,12 +10,13 @@ export default function Chat() {
   const { messages, isLoading, error, ask, stop, clear } = useChat()
   const [input, setInput] = useState('')
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const question = input.trim()
     if (!question || isLoading) return
     setInput('')
-    void ask(question)
+    // hand the question back so it can be tried again
+    if (!(await ask(question))) setInput((typed) => typed || question)
   }
 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -122,6 +123,7 @@ export default function Chat() {
               }}
               placeholder={'Ask a question...'}
               rows={1}
+              maxLength={4000}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
