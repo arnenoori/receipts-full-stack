@@ -3,11 +3,12 @@
 import { Button } from '@/components/ui/button'
 import { useChat } from '@/lib/hooks/use-chat'
 import { ArrowUpIcon, SquareIcon } from 'lucide-react'
-import { FormEvent, KeyboardEvent, useEffect, useState } from 'react'
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react'
 
 export default function Chat() {
   const { messages, isLoading, error, ask, stop, clear } = useChat()
   const [input, setInput] = useState('')
+  const box = useRef<HTMLTextAreaElement>(null)
 
   // Follow the answer as it grows, unless someone scrolled up to read.
   useEffect(() => {
@@ -84,6 +85,7 @@ export default function Chat() {
           className="flex items-end gap-2 rounded-xl bg-muted p-2 pl-4 focus-within:ring-2 focus-within:ring-ring"
         >
           <textarea
+            ref={box}
             aria-label="Your question"
             className="max-h-48 min-h-10 flex-1 resize-none self-center bg-transparent py-2 outline-none [field-sizing:content] placeholder:text-muted-foreground"
             placeholder="How much did I spend on groceries?"
@@ -100,7 +102,10 @@ export default function Chat() {
               variant="secondary"
               aria-label="Stop"
               className="shrink-0"
-              onClick={stop}
+              onClick={() => {
+                stop()
+                box.current?.focus()
+              }}
             >
               <SquareIcon className="h-3.5 w-3.5 fill-current" />
             </Button>
@@ -123,7 +128,10 @@ export default function Chat() {
               variant="ghost"
               size="sm"
               className="text-muted-foreground"
-              onClick={clear}
+              onClick={() => {
+                clear()
+                box.current?.focus()
+              }}
             >
               Clear chat
             </Button>

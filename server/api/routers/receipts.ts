@@ -107,7 +107,10 @@ export const receiptsRouter = createTRPCRouter({
       const w: SQL[] = [eq(receipts.userId, ctx.auth.userId)]
 
       if (input.query) {
-        w.push(like(receipts.merchant, `%${input.query}%`))
+        w.push(
+          // % and _ mean something to the database, but not to people
+          like(receipts.merchant, `%${input.query.replace(/[\\%_]/g, '\\$&')}%`)
+        )
       }
 
       const [items, [total]] = await Promise.all([

@@ -43,6 +43,8 @@ const receiptColumns: ColumnDef<ReceiptRow>[] = [
         </span>
       </>
     ),
+    // it holds the link to the receipt, and the menu that brings others back
+    enableHiding: false,
     meta: { className: 'w-full max-w-0 truncate sm:w-1/4' },
   },
   {

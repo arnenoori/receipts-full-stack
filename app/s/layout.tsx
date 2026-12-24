@@ -10,7 +10,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <ClerkProvider>
       <TRPCReactProvider>
         <AppNav />
-        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <main
+          // takes the focus when the thing that had it is gone
+          tabIndex={-1}
+          className="mx-auto max-w-5xl px-4 py-6 outline-none sm:px-6 sm:py-8"
+        >
           {children}
         </main>
       </TRPCReactProvider>
