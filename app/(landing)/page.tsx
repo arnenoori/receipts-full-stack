@@ -24,11 +24,11 @@ export default function Page() {
             Know how the month is going
           </h2>
           <div className="mt-6 text-sm tabular-nums">
-            <p className="text-xl font-medium">$1,309.44 left</p>
+            <p className="text-xl font-medium">$1,301.94 left</p>
             <p className="mt-1 text-muted-foreground">
-              $640.56 spent of $1,950.00, 8 days to go
+              $648.06 spent of $1,950.00, 8 days to go
             </p>
-            <Bar share={640.56 / 1950} />
+            <Bar share={648.06 / 1950} />
             <div className="mt-6 flex justify-between">
               <span>Groceries</span>
               <span>$341.28 left</span>
@@ -36,9 +36,9 @@ export default function Page() {
             <Bar share={58.72 / 400} />
             <div className="mt-4 flex justify-between">
               <span>Home and garden</span>
-              <span>$9.57 left</span>
+              <span>$2.07 left</span>
             </div>
-            <Bar share={90.43 / 100} />
+            <Bar share={97.93 / 100} />
           </div>
         </div>
 

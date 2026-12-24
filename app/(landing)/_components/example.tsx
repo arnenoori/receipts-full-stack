@@ -85,7 +85,7 @@ export default function Example() {
             data-line={line}
             className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b py-3 sm:grid-cols-[minmax(0,1fr)_10rem_5rem]"
           >
-            <span className="truncate">
+            <span className="break-words">
               {item}
               {quantity > 1 && (
                 <span className="text-muted-foreground"> × {quantity}</span>
