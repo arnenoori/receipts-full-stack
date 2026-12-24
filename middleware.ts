@@ -30,6 +30,10 @@ const redirectToHome = (req: NextRequest): NextResponse => {
 }
 
 export default authMiddleware({
+  // Clerk skips addresses that look like a file unless told otherwise. The
+  // matcher below already leaves real files out, and a receipt address with a
+  // dot in it still needs a login.
+  ignoredRoutes: ['/_next(.*)'],
   afterAuth: async (auth, req) => {
     const pathname = req.nextUrl.pathname
 
