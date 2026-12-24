@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 import { api } from '@/trpc/react'
 import { useDropzone } from '@uploadthing/react'
 import { useRouter } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Step = 'choose' | 'uploading' | 'reading'
 
@@ -35,19 +35,28 @@ export default function UploadReceipt({
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<Step>('choose')
   const [receiptId, setReceiptId] = useState<string>()
-  // Which photo we are waiting for. Closing the window or moving on forgets it,
-  // so a late answer never pulls someone away from what they are doing.
-  const waitingFor = useRef<string>(undefined)
+  // Is someone looking at this window? If not, the work goes on in the
+  // background and never pulls them away from what they are doing.
+  const watching = useRef(false)
+  // Receipts people chose to fill in themselves: leave those alone.
+  const byHand = useRef(new Set<string>())
 
+  useEffect(
+    () => () => {
+      watching.current = false
+    },
+    []
+  )
+
+  const read = api.receipts.extractReceiptData.useMutation()
   const fill = api.receipts.fillNewReceipt.useMutation()
 
   const change = (next: boolean) => {
     setOpen(next)
-    if (!next) waitingFor.current = undefined
-    if (next && step === 'reading') setStep('choose')
+    watching.current = next
   }
 
-  const goTo = (id: string) => {
+  const openReceipt = (id: string) => {
     change(false)
     setStep('choose')
     router.push(receiptPath(id))
@@ -65,25 +74,31 @@ export default function UploadReceipt({
     onClientUploadComplete: async ([file]) => {
       const id = file?.serverData?.receiptId
       if (!id) {
-        setStep('choose')
         change(false)
+        setStep('choose')
         return router.refresh()
       }
 
       setReceiptId(id)
       setStep('reading')
-      waitingFor.current = id
+      let filled = true
       try {
-        await fill.mutateAsync({ receiptId: id })
+        const data = await read.mutateAsync({ receiptId: id })
+        if (byHand.current.has(id)) return
+        await fill.mutateAsync({ receiptId: id, data })
       } catch (err) {
+        if (byHand.current.has(id)) return
+        filled = false
         toast({
           title: 'The photo is saved, but not filled in',
           description: err instanceof Error ? err.message : undefined,
           status: 'error',
         })
       }
-      if (waitingFor.current === id) goTo(id)
-      else router.refresh()
+      if (watching.current) return openReceipt(id)
+      setStep('choose')
+      if (filled) toast({ title: 'Receipt added', variant: 'success' })
+      router.refresh()
     },
   })
 
@@ -144,7 +159,10 @@ export default function UploadReceipt({
                 variant="ghost"
                 size="sm"
                 className="text-muted-foreground"
-                onClick={() => goTo(receiptId)}
+                onClick={() => {
+                  byHand.current.add(receiptId)
+                  openReceipt(receiptId)
+                }}
               >
                 Fill it in myself
               </Button>
