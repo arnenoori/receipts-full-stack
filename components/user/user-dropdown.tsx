@@ -31,8 +31,8 @@ export default function UserDropdown({
   const router = useRouter()
 
   const handleSignOut = () => {
-    signOut()
-    router.push(buildPath({ path: PublicPath.Home }))
+    // go home once the session is gone, so the page there shows "Login" again
+    signOut(() => router.push(buildPath({ path: PublicPath.Home })))
   }
 
   const { setTheme, theme } = useTheme()

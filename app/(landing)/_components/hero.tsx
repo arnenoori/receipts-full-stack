@@ -1,14 +1,11 @@
-import { auth } from '@clerk/nextjs'
 import { cx } from 'class-variance-authority'
 import { ArrowRightIcon } from 'lucide-react'
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/button'
-import { AuthPath, buildPath, PrivatePath } from '@/lib/paths'
+import { AuthPath, buildPath } from '@/lib/paths'
 
-export default async function Hero() {
-  const { userId } = auth()
-
+export default function Hero() {
   const gif = (
     <iframe
       src="https://giphy.com/embed/5fBH6zoAQg9dHK2ttsc"
@@ -26,15 +23,8 @@ export default async function Hero() {
         Use AI to spend your money wisley
       </h1>
       <Link
-        href={
-          userId
-            ? buildPath({
-                path: PrivatePath.Home,
-              })
-            : buildPath({
-                path: AuthPath.SignUp,
-              })
-        }
+        // someone already signed in is sent on to their receipts
+        href={buildPath({ path: AuthPath.SignUp })}
       >
         <Button className={cx('flex items-center gap-2')}>
           <ArrowRightIcon className="h-4 w-4" />
