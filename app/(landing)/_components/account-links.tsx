@@ -13,22 +13,14 @@ const neverChanges = () => () => {}
 export default function AccountLinks() {
   const signedIn = useSyncExternalStore(neverChanges, isSignedIn, () => false)
 
-  if (signedIn) {
-    return (
-      <Button asChild variant="outline">
-        <Link href={buildPath({ path: PrivatePath.Home })}>Your receipts</Link>
-      </Button>
-    )
-  }
-
+  // "Get started" below is the way to sign up, so one link is enough here.
   return (
-    <>
-      <Button asChild variant="ghost">
-        <Link href={buildPath({ path: AuthPath.SignIn })}>Login</Link>
-      </Button>
-      <Button asChild variant="outline">
-        <Link href={buildPath({ path: AuthPath.SignUp })}>Sign Up</Link>
-      </Button>
-    </>
+    <Button asChild variant="ghost">
+      {signedIn ? (
+        <Link href={buildPath({ path: PrivatePath.Home })}>Your receipts</Link>
+      ) : (
+        <Link href={buildPath({ path: AuthPath.SignIn })}>Log in</Link>
+      )}
+    </Button>
   )
 }

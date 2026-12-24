@@ -1,41 +1,23 @@
-import { cx } from 'class-variance-authority'
-import { ArrowRightIcon } from 'lucide-react'
-import Link from 'next/link'
-
 import { Button } from '@/components/ui/button'
 import { AuthPath, buildPath } from '@/lib/paths'
+import Link from 'next/link'
+import MoneyCloud from './money-cloud'
 
 export default function Hero() {
-  const gif = (
-    <iframe
-      src="https://giphy.com/embed/5fBH6zoAQg9dHK2ttsc"
-      className="giphy-embed"
-      allowFullScreen
-    ></iframe>
-  )
-
   return (
-    <div className="flex flex-col items-center justify-center gap-10 px-5 py-20">
-      <p className="lg:text-md rounded-full border px-4 py-2 text-center text-xs text-muted-foreground md:text-sm">
-        Revolutionizing budget tracking.
-      </p>
-      <h1 className="mx-auto text-center text-5xl font-medium md:max-w-xl md:text-6xl lg:max-w-3xl lg:text-7xl">
-        Use AI to spend your money wisley
+    <section className="flex flex-col items-center pb-16 pt-10 text-center sm:pb-24 sm:pt-16">
+      <MoneyCloud className="w-36 sm:w-44" />
+      <h1 className="mt-8 max-w-3xl text-balance text-4xl font-medium tracking-tight sm:text-6xl">
+        Use AI to spend your money wisely
       </h1>
-      <Link
-        // someone already signed in is sent on to their receipts
-        href={buildPath({ path: AuthPath.SignUp })}
-      >
-        <Button className={cx('flex items-center gap-2')}>
-          <ArrowRightIcon className="h-4 w-4" />
-          Get started
-        </Button>
-      </Link>
-      <div className="mx-auto flex gap-2 items-center justify-center mt-10">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i}>{gif}</div>
-        ))}
-      </div>
-    </div>
+      <p className="mt-5 max-w-md text-pretty text-lg text-muted-foreground">
+        Take a photo of a receipt. We list what you bought and show what is left
+        of this month&apos;s budget.
+      </p>
+      <Button asChild size="lg" className="mt-8 text-base">
+        {/* someone already signed in is sent on to their receipts */}
+        <Link href={buildPath({ path: AuthPath.SignUp })}>Get started</Link>
+      </Button>
+    </section>
   )
 }

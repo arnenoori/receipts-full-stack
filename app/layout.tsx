@@ -9,7 +9,8 @@ import { GeistSans } from 'geist/font/sans'
 
 export const metadata = {
   title: 'Receipts',
-  description: 'Revolutionizing budgeting.',
+  description:
+    'Take a photo of a receipt and see what is left of your monthly budget.',
   icons: [{ rel: 'icon', url: '/favicon.ico' }],
 }
 
