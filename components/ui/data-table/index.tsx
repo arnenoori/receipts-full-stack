@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/table'
 import { TableSearchParamsKeys } from '@/lib/paths'
 import { cn } from '@/lib/utils'
+import { parseTableState } from '@/types/table-types'
 import {
   ColumnDef,
   flexRender,
@@ -54,9 +55,9 @@ export default function DataTable<
   const columns =
     'columns' in props ? props.columns : props.dynamicColumnGenerator(data)
 
-  const currentPage = Number(searchParams.get(TableSearchParamsKeys.Page)) || 1
-  const currentPageSize =
-    Number(searchParams.get(TableSearchParamsKeys.PageSize)) || 10
+  const { page: currentPage, pageSize: currentPageSize } = parseTableState(
+    Object.fromEntries(searchParams)
+  )
 
   const currentSortDirection =
     searchParams.get(TableSearchParamsKeys.SortDirection) || undefined

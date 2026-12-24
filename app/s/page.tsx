@@ -5,6 +5,7 @@ import TableSearch from '@/components/ui/data-table/table-search'
 import UploadDialog from '@/components/upload/upload-dialog'
 import { PathToSearchParamsMap, PrivatePath } from '@/lib/paths'
 import { api } from '@/trpc/server'
+import { parseTableState } from '@/types/table-types'
 import { UploadIcon } from 'lucide-react'
 import { Suspense } from 'react'
 import receiptColumns from './_components/columns'
@@ -14,13 +15,9 @@ async function Table({
 }: {
   searchParams?: PathToSearchParamsMap[typeof PrivatePath.Home]
 }) {
-  const discoveries = await api.receipts.getReceipts.query({
-    query: searchParams?.query,
-    pageSize: Number(searchParams?.pageSize || 10),
-    page: Number(searchParams?.page || 1),
-    sortBy: searchParams?.sortBy,
-    sortDirection: searchParams?.sortDirection,
-  })
+  const discoveries = await api.receipts.getReceipts.query(
+    parseTableState(searchParams)
+  )
 
   return <DataTable columns={receiptColumns} data={discoveries} />
 }

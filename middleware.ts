@@ -15,8 +15,10 @@ const redirectToPath = (path: string, base: string): NextResponse => {
   return NextResponse.redirect(url)
 }
 
-const redirectToError = (req: NextRequest): NextResponse => {
-  return NextResponse.redirect('/404')
+// Unlisted paths stay closed: send them to an address that has no page, so
+// Next answers with app/not-found.tsx and a real 404 status.
+const showNotFound = (req: NextRequest): NextResponse => {
+  return NextResponse.rewrite(new URL('/not-found', req.url))
 }
 
 const redirectToHome = (req: NextRequest): NextResponse => {
@@ -45,7 +47,7 @@ export default authMiddleware({
     )
 
     if (!matchingPath) {
-      return redirectToError(req)
+      return showNotFound(req)
     }
 
     const permissions = getPermissions(matchingPath)
@@ -72,5 +74,12 @@ export default authMiddleware({
 })
 
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)'],
+  // The first entry skips anything that looks like a file, so list /s again:
+  // a receipt address with a dot in it still needs a login.
+  matcher: [
+    '/((?!.+\\.[\\w]+$|_next).*)',
+    '/',
+    '/s/(.*)',
+    '/(api|trpc)(.*)',
+  ],
 }
