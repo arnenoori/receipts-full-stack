@@ -23,6 +23,7 @@ const receiptColumns: ColumnDef<RowDataType>[] = [
       <ColumnHeader column={column} title="Description" />
     ),
     cell: ({ row }) => row.original.description,
+    meta: { className: 'hidden sm:table-cell' },
     enableSorting: false,
   },
   {
@@ -34,6 +35,7 @@ const receiptColumns: ColumnDef<RowDataType>[] = [
     accessorKey: 'updatedAt',
     header: ({ column }) => <ColumnHeader column={column} title="Updated At" />,
     cell: ({ row }) => <DateCell date={row.original.updatedAt} />,
+    meta: { className: 'hidden md:table-cell' },
   },
   {
     id: 'actions',

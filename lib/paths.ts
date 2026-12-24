@@ -26,6 +26,7 @@ type AuthPathValues = ValuesOf<typeof AuthPath>
 export const PrivatePath = {
   Home: '/s',
   Budget: '/s/budget',
+  Chat: '/s/chat',
 } as const
 type PrivatePathValues = ValuesOf<typeof PrivatePath>
 
@@ -162,6 +163,9 @@ export const PermissionsMap: {
     authState: 'logged-in',
   },
   [PrivatePath.Budget]: {
+    authState: 'logged-in',
+  },
+  [PrivatePath.Chat]: {
     authState: 'logged-in',
   },
   [ReceiptPath.Home]: {

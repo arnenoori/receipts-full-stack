@@ -1,5 +1,4 @@
 import AppNav from '@/components/app-nav'
-import TabNav from '@/components/ui/tab-nav'
 import { TRPCReactProvider } from '@/trpc/react'
 import { ClerkProvider } from '@clerk/nextjs'
 
@@ -11,25 +10,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <ClerkProvider>
       <TRPCReactProvider>
         <AppNav />
-        <div className="px-20 flex flex-col gap-4">
-          <TabNav
-            items={[
-              {
-                name: 'Receipts',
-                href: '/s',
-              },
-              {
-                name: 'Budgets',
-                href: '/s/budget',
-              },
-              {
-                name: 'Chat',
-                href: '/s/chat',
-              },
-            ]}
-          />
+        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
           {children}
-        </div>
+        </main>
       </TRPCReactProvider>
     </ClerkProvider>
   )

@@ -81,7 +81,10 @@ export default function DataTableLoading<TData, TValue>({
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead
+                      key={header.id}
+                      className={header.column.columnDef.meta?.className}
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -101,7 +104,10 @@ export default function DataTableLoading<TData, TValue>({
                 key={`loading-row-${i}`}
               >
                 {table.getAllColumns().map((column) => (
-                  <TableCell key={column.id + `-${i}-skeleton-loader-cell`}>
+                  <TableCell
+                    key={column.id + `-${i}-skeleton-loader-cell`}
+                    className={column.columnDef.meta?.className}
+                  >
                     <div className="-my-1 flex h-8 w-full rounded bg-muted" />
                   </TableCell>
                 ))}

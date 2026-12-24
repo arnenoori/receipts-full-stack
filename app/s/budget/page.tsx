@@ -7,7 +7,7 @@ export default async function Page() {
   const month = await api.budgets.getMonth.query()
 
   return (
-    <Tabs defaultValue="month" className="mx-auto w-full max-w-3xl pb-16">
+    <Tabs defaultValue="month" className="mx-auto w-full max-w-3xl pb-10">
       <TabsList>
         <TabsTrigger value="month">This month</TabsTrigger>
         <TabsTrigger value="update">Update your budget</TabsTrigger>
