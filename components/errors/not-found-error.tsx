@@ -1,25 +1,24 @@
 import { Button } from '@/components/ui/button'
-import { PrivatePath, buildPath } from '@/lib/paths'
-import { FaceFrownIcon } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 
 export default function NotFoundError({
-  message = 'Could not find the requested data.',
+  title,
+  message,
+  href,
+  action,
 }: {
-  message?: string
+  title: string
+  message: string
+  href: string
+  action: string
 }) {
   return (
-    <main className="flex h-full flex-col items-center justify-start gap-4 mt-20">
-      <FaceFrownIcon className="w-10 text-gray-400" />
-      <h2 className="text-xl font-semibold">404 Not Found</h2>
-      <p>{message}</p>
-      <Link
-        href={buildPath({
-          path: PrivatePath.Home,
-        })}
-      >
-        <Button>Go Back</Button>
-      </Link>
+    <main className="mx-auto flex max-w-sm flex-col items-center gap-2 px-5 py-32 text-center">
+      <h1 className="text-xl font-medium">{title}</h1>
+      <p className="text-balance text-muted-foreground">{message}</p>
+      <Button asChild className="mt-4">
+        <Link href={href}>{action}</Link>
+      </Button>
     </main>
   )
 }

@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { TableSearchParamsKeys } from '@/lib/paths'
+import { parseTableState } from '@/types/table-types'
 import {
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
@@ -32,9 +33,8 @@ export default function Pagination<TData>({
   const pathname = usePathname()
   const { replace } = useRouter()
 
-  const currentPage = Number(searchParams.get(TableSearchParamsKeys.Page)) || 1
-  const currentPageSize =
-    Number(searchParams.get(TableSearchParamsKeys.PageSize)) || 10
+  const { page: currentPage, pageSize: currentPageSize } =
+    parseTableState(searchParams)
 
   const setPageIndex = (pageIx: number) => {
     const params = new URLSearchParams(searchParams)

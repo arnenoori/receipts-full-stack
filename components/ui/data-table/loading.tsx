@@ -8,8 +8,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { TableSearchParamsKeys } from '@/lib/paths'
 import { cn } from '@/lib/utils'
+import { parseTableState } from '@/types/table-types'
 import {
   ColumnDef,
   flexRender,
@@ -37,14 +37,12 @@ export default function DataTableLoading<TData, TValue>({
       : props.dynamicColumnGenerator?.(undefined) || []
   const searchParams = useSearchParams()
 
-  const currentPage = Number(searchParams.get(TableSearchParamsKeys.Page)) || 1
-  const currentPageSize =
-    Number(searchParams.get(TableSearchParamsKeys.PageSize)) || 10
-
-  const currentSortDirection =
-    searchParams.get(TableSearchParamsKeys.SortDirection) || undefined
-  const currentSortField =
-    searchParams.get(TableSearchParamsKeys.SortBy) || undefined
+  const {
+    page: currentPage,
+    pageSize: currentPageSize,
+    sortBy: currentSortField,
+    sortDirection: currentSortDirection,
+  } = parseTableState(searchParams)
 
   const table = useReactTable({
     data: [],
@@ -52,15 +50,9 @@ export default function DataTableLoading<TData, TValue>({
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     state: {
-      sorting:
-        currentSortDirection && currentSortField
-          ? [
-              {
-                id: currentSortField,
-                desc: currentSortDirection === 'desc',
-              },
-            ]
-          : [],
+      sorting: currentSortField
+        ? [{ id: currentSortField, desc: currentSortDirection === 'desc' }]
+        : [],
       pagination: {
         pageIndex: currentPage - 1,
         pageSize: currentPageSize,

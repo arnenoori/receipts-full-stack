@@ -6,8 +6,6 @@ import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { TRPCError } from '@trpc/server'
-import NotFoundError from './not-found-error'
 
 export default function ErrorBoundary({
   error,
@@ -22,16 +20,6 @@ export default function ErrorBoundary({
     // Log the error to an error reporting service
     console.error(error)
   }, [error])
-
-  const NOT_FOUND_LOOKUP = 'trpcNotFoundError'
-
-  if (
-    error instanceof TRPCError ||
-    (error.stack && error.stack.includes(NOT_FOUND_LOOKUP)) ||
-    error.message.includes('not found')
-  ) {
-    return <NotFoundError message={error.message} />
-  }
 
   return (
     <div className="py-5">
