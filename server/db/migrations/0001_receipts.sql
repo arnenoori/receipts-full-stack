@@ -10,8 +10,25 @@ CREATE INDEX receipts_user_created_idx ON csc_480_receipts (user_id, created_at)
 -- Find the items of a receipt.
 CREATE INDEX purchases_receipt_id_idx ON csc_480_purchases (receipt_id);
 
--- Keep prices to the cent. The old type kept six digits: 12345.67 became 12345.7.
+-- Keep amounts to the cent. The old type kept six digits: 12345.67 became 12345.7.
 ALTER TABLE csc_480_purchases MODIFY price DECIMAL(10, 2) NOT NULL;
+ALTER TABLE csc_480_budgets
+  MODIFY groceries DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY clothing_and_accessories DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY electronics DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY home_and_garden DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY health_and_beauty DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY entertainment DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY travel DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY automotive DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY services DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY gifts_and_special_occasions DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY education DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY fitness_and_sports DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY pets DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY office_supplies DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY financial_services DECIMAL(10, 2) NOT NULL DEFAULT 100,
+  MODIFY other DECIMAL(10, 2) NOT NULL DEFAULT 100;
 
 -- Items whose receipt was deleted earlier. Nothing can show them any more.
 -- To see them first, replace "DELETE p" with "SELECT p.*".
