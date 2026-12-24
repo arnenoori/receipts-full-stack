@@ -39,6 +39,10 @@ test('an unknown category becomes "other", other nonsense is refused', async () 
       ?.category,
     'other'
   )
+  assert.equal(
+    parseReceiptAnswer(answer({ ...item, quantity: 0 })).purchases[0]?.quantity,
+    1
+  )
   assert.throws(() => parseReceiptAnswer(answer({ ...item, price: 'free' })))
   assert.throws(() => parseReceiptAnswer(''))
 })

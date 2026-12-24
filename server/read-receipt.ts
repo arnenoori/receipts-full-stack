@@ -10,7 +10,8 @@ const ReceiptPhotoSchema = z.object({
     z.object({
       item: z.string().nullable(),
       price: z.number(),
-      quantity: z.number().positive(),
+      // one odd line should not cost the whole receipt
+      quantity: z.number().positive().catch(1),
       category: z.enum(CATEGORIES).catch('other'),
     })
   ),
