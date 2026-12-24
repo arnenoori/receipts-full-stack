@@ -9,7 +9,7 @@ import { cn, formatMoney, parseMoney } from '@/lib/utils'
 import { api } from '@/trpc/react'
 import type { RouterInputs, RouterOutputs } from '@/trpc/shared'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState, useTransition } from 'react'
 
 type Month = RouterOutputs['budgets']['getMonth']
 
@@ -47,14 +47,28 @@ export default function MonthOverview({
   // While editing: what is typed in each budget field, exactly as typed.
   const [draft, setDraft] = useState<Record<string, string>>()
 
+  const [isRefreshing, startRefresh] = useTransition()
+  // Set on the way out of editing, so the button takes the focus back.
+  const wasEditing = useRef(false)
+
+  const close = () => {
+    wasEditing.current = true
+    setDraft(undefined)
+  }
+
   const save = api.budgets.updateBudget.useMutation({
     onSuccess: () => {
-      setDraft(undefined)
       toast({ title: 'Budget saved', variant: 'success' })
-      router.refresh()
+      // Both change in one step, so the old numbers never flash by.
+      startRefresh(() => {
+        router.refresh()
+        close()
+      })
     },
     onError: (err) => toast({ description: err.message, status: 'error' }),
   })
+
+  const isSaving = save.isLoading || isRefreshing
 
   const budgetOf = (c: { category: Category; budget: number }) =>
     draft ? parseMoney(draft[c.category] ?? '') : c.budget
@@ -67,12 +81,16 @@ export default function MonthOverview({
   // What was spent most comes first; untouched categories keep their order.
   const categories = [...month.categories].sort((a, b) => b.spent - a.spent)
 
-  const edit = () =>
+  const edit = () => {
     setDraft(
       Object.fromEntries(
         month.categories.map((c) => [c.category, String(c.budget)])
       )
     )
+    requestAnimationFrame(() =>
+      document.getElementById(categories[0]?.category ?? '')?.focus()
+    )
+  }
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -110,6 +128,11 @@ export default function MonthOverview({
             variant="ghost"
             size="sm"
             className="text-muted-foreground"
+            ref={(button) => {
+              if (!button || !wasEditing.current) return
+              wasEditing.current = false
+              button.focus()
+            }}
             onClick={edit}
           >
             Edit budget
@@ -158,6 +181,7 @@ export default function MonthOverview({
                       <Input
                         id={c.category}
                         inputMode="decimal"
+                        disabled={isSaving}
                         autoComplete="off"
                         className="ml-auto h-9 w-28 text-right"
                         value={draft[c.category]}
@@ -204,13 +228,14 @@ export default function MonthOverview({
           <Button
             type="button"
             variant="ghost"
-            onClick={() => setDraft(undefined)}
+            disabled={isSaving}
+            onClick={close}
           >
             Cancel
           </Button>
-          <Button type="submit" disabled={save.isLoading}>
-            {save.isLoading && <Spinner className="mr-2 h-4 w-4" />}
-            {save.isLoading ? 'Saving' : 'Save budget'}
+          <Button type="submit" disabled={isSaving}>
+            {isSaving && <Spinner className="mr-2 h-4 w-4" />}
+            {isSaving ? 'Saving' : 'Save budget'}
           </Button>
         </div>
       )}

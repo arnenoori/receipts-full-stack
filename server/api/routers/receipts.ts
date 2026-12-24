@@ -107,7 +107,10 @@ export const receiptsRouter = createTRPCRouter({
       const w: SQL[] = [eq(receipts.userId, ctx.auth.userId)]
 
       if (input.query) {
-        w.push(like(receipts.merchant, `%${input.query}%`))
+        w.push(
+          // % and _ mean something to the database, but not to people
+          like(receipts.merchant, `%${input.query.replace(/[\\%_]/g, '\\$&')}%`)
+        )
       }
 
       const [items, [total]] = await Promise.all([
@@ -182,6 +185,8 @@ export const receiptsRouter = createTRPCRouter({
     .mutation(async ({ input, ctx }) => {
       const receipt = await findOwnReceipt(ctx, input.receiptId)
       await ctx.db.transaction(async (tx) => {
+        // same order as a save, so the two cannot block each other
+        await lockReceipt(tx, receipt.id)
         await tx.delete(purchases).where(eq(purchases.receiptId, receipt.id))
         await tx.delete(receipts).where(eq(receipts.id, receipt.id))
       })

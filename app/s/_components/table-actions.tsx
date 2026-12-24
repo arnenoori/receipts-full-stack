@@ -75,10 +75,18 @@ export default function ReceiptTableActions({ row }: { row: ReceiptRow }) {
       </DropdownMenu>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
+        <DialogContent
+          className="sm:max-w-sm"
+          onCloseAutoFocus={(e) => {
+            // the row and its menu button are gone after a delete
+            if (!remove.isSuccess) return
+            e.preventDefault()
+            document.querySelector('main')?.focus()
+          }}
+        >
+          <DialogHeader className="min-w-0">
             <DialogTitle>Delete this receipt?</DialogTitle>
-            <DialogDescription className="break-words">
+            <DialogDescription className="[overflow-wrap:anywhere]">
               {row.merchant}
               {row.amount !== null && `, ${formatMoney(row.amount)}`}. Its items
               go too, and this can&apos;t be undone.
