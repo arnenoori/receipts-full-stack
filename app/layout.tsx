@@ -4,8 +4,6 @@ import { ThemeProvider } from '@/components/theme/theme-provider'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Toaster } from '@/components/ui/toaster'
 import { cn } from '@/lib/utils'
-import { TRPCReactProvider } from '@/trpc/react'
-import { ClerkProvider } from '@clerk/nextjs'
 import { GeistMono, GeistSans } from 'geist/font'
 
 export const metadata = {
@@ -20,28 +18,24 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <ClerkProvider>
-      <html lang="en" suppressHydrationWarning>
-        <body
-          className={cn(
-            'min-h-screen bg-background font-sans antialiased',
-            `${GeistSans.variable} ${GeistMono.variable}`
-          )}
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={cn(
+          'min-h-screen bg-background font-sans antialiased',
+          `${GeistSans.variable} ${GeistMono.variable}`
+        )}
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
         >
-          <TRPCReactProvider>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="dark"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <ThemeToggle shortcutOnly />
-              {children}
-              <Toaster />
-            </ThemeProvider>
-          </TRPCReactProvider>
-        </body>
-      </html>
-    </ClerkProvider>
+          <ThemeToggle shortcutOnly />
+          {children}
+          <Toaster />
+        </ThemeProvider>
+      </body>
+    </html>
   )
 }

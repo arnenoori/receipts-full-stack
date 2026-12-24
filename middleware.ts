@@ -2,7 +2,7 @@ import {
   AuthPath,
   Path,
   PermissionsMap,
-  PublicPath,
+  PrivatePath,
   buildPath,
   getPermissions,
 } from '@/lib/paths'
@@ -21,9 +21,9 @@ const showNotFound = (req: NextRequest): NextResponse => {
   return NextResponse.rewrite(new URL('/not-found', req.url))
 }
 
-const redirectToHome = (req: NextRequest): NextResponse => {
+const redirectToApp = (req: NextRequest): NextResponse => {
   const home = buildPath({
-    path: PublicPath.Home,
+    path: PrivatePath.Home,
   })
 
   return redirectToPath(home, req.url)
@@ -65,8 +65,8 @@ export default authMiddleware({
       )
     } else if (isLoggedIn && permissions.authState === 'logged-out') {
       // if the user is logged in and the path requires them to be logged out
-      // redirect them to the home page
-      return redirectToHome(req)
+      // take them to their receipts
+      return redirectToApp(req)
     }
 
     return NextResponse.next()
@@ -74,5 +74,8 @@ export default authMiddleware({
 })
 
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)'],
+  // The home page (an empty path after the slash) is left out: it needs no
+  // login, and Clerk would otherwise answer first-time visitors with a blank
+  // page and search engines with an error.
+  matcher: ['/((?!$|.+\\.[\\w]+$|_next).*)', '/(api|trpc)(.*)'],
 }
