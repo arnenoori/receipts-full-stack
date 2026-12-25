@@ -34,7 +34,6 @@
     "@trpc/react-query": "^10.45.4",
     "@trpc/server": "^10.45.4",
     "@uploadthing/react": "^6.8.0",
-    "ai": "^2.2.27",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
     "drizzle-orm": "^0.45.4",
@@ -79,9 +78,6 @@
       "react-dom": "$react-dom"
     },
     "@uploadthing/react": {
-      "react": "$react"
-    },
-    "ai": {
       "react": "$react"
     },
     "next": {

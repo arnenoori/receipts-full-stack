@@ -2,19 +2,22 @@
 
 import { Button } from '@/components/ui/button'
 import Spinner from '@/components/ui/spinner'
-import { useChat } from 'ai/react'
+import { useChat } from '@/lib/hooks/use-chat'
 import { EraserIcon, SendIcon, SparklesIcon, SquareIcon } from 'lucide-react'
-import { KeyboardEvent, useEffect, useRef } from 'react'
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react'
 
 export default function Chat() {
-  const {
-    messages,
-    isLoading,
-    input,
-    handleInputChange,
-    handleSubmit,
-    setMessages,
-  } = useChat()
+  const { messages, isLoading, error, ask, stop, clear } = useChat()
+  const [input, setInput] = useState('')
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    const question = input.trim()
+    if (!question || isLoading) return
+    setInput('')
+    // hand the question back so it can be tried again
+    if (!(await ask(question))) setInput((typed) => typed || question)
+  }
 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -65,6 +68,11 @@ export default function Chat() {
             </div>
           </div>
         ))}
+        {error && (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        )}
       </div>
       <div className="pb-2 pr-1 fixed bottom-6 right-16 left-16">
         <form
@@ -76,6 +84,7 @@ export default function Chat() {
               {isLoading ? (
                 <div className="absolute -top-16 right-0 flex justify-end bg-transparent pr-3">
                   <Button
+                    type="button"
                     variant={'outline'}
                     onClick={stop}
                     className="bg-background"
@@ -89,7 +98,7 @@ export default function Chat() {
                   <Button
                     type="button"
                     variant={'outline'}
-                    onClick={() => setMessages([])}
+                    onClick={clear}
                     className="w-48 bg-background"
                   >
                     Clear
@@ -114,14 +123,15 @@ export default function Chat() {
               }}
               placeholder={'Ask a question...'}
               rows={1}
+              maxLength={4000}
               value={input}
-              onChange={handleInputChange}
+              onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
             />
           </div>
           <Button
             size={'sm'}
-            disabled={!Boolean(input) || isLoading}
+            disabled={!input.trim() || isLoading}
             type="submit"
             id="chat-submit"
           >
