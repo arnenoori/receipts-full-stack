@@ -14,148 +14,106 @@ import {
   ColumnDef,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
   useReactTable,
 } from '@tanstack/react-table'
 import { useSearchParams } from 'next/navigation'
-import { MouseEventHandler } from 'react'
 import Pagination from './pagination'
 
-type DataTableData<TData> = {
-  items: TData[]
-  total: number
-}
-
-type StaticColumnGenerator<TData, TValue> = {
-  columns: ColumnDef<TData, TValue>[]
-}
-
-type DynamicColumnGenerator<T extends DataTableData<TData>, TData, TValue> = {
-  dynamicColumnGenerator: (data: T) => ColumnDef<TData, TValue>[]
-}
-
-type Props<T extends DataTableData<TData>, TData, TValue> = {
-  onRowClick?: (row: TData) => void
-  data: T
-} & (
-  | StaticColumnGenerator<TData, TValue>
-  | DynamicColumnGenerator<T, TData, TValue>
-)
-
-export default function DataTable<
-  T extends { items: TData[]; total: number },
-  TData,
-  TValue,
->({ ...props }: Props<T, TData, TValue>) {
+/**
+ * A ledger: rows between thin lines. The order and the page live in the
+ * address, and the server does the sorting. Without `data` it shows
+ * placeholder rows of the same height.
+ */
+export default function DataTable<TData>({
+  columns,
+  data,
+}: {
+  columns: ColumnDef<TData>[]
+  data?: { items: TData[]; total: number }
+}) {
   const searchParams = useSearchParams()
-  const { onRowClick, data } = props
-
-  // get the columns from the props or generate them dynamically
-  const columns =
-    'columns' in props ? props.columns : props.dynamicColumnGenerator(data)
-
-  const {
-    page: currentPage,
-    pageSize: currentPageSize,
-    sortBy: currentSortField,
-    sortDirection: currentSortDirection,
-  } = parseTableState(searchParams)
+  const { page, pageSize, sortBy, sortDirection } =
+    parseTableState(searchParams)
 
   const table = useReactTable({
-    data: data.items,
+    data: data?.items ?? [],
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     state: {
-      sorting: currentSortField
-        ? [{ id: currentSortField, desc: currentSortDirection === 'desc' }]
-        : [],
-      pagination: {
-        pageIndex: currentPage - 1,
-        pageSize: currentPageSize,
-      },
+      sorting: sortBy ? [{ id: sortBy, desc: sortDirection === 'desc' }] : [],
     },
-    pageCount: Math.ceil((data.total ?? 0) / currentPageSize),
     manualPagination: true,
     manualSorting: true,
   })
 
-  const handleRowClick = (
-    e: Parameters<MouseEventHandler<HTMLTableRowElement>>[0],
-    row: TData
-  ) => {
-    const target = e.target as HTMLElement
-
-    // if parent or grandparent is not a td or tr, then it's not a click on the row
-    if (
-      !target.parentElement ||
-      !target.parentElement.parentElement ||
-      !target.parentElement.parentElement.matches('td, tr') ||
-      !target.parentElement.matches('td, tr')
-    ) {
-      return
-    }
-
-    onRowClick?.(row)
-  }
-
   return (
-    <div>
-      <div className={cn('rounded-md border')}>
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead
-                      key={header.id}
-                      className={header.column.columnDef.meta?.className}
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && 'selected'}
-                onClick={(e) => handleRowClick(e, row.original)}
-                className={cn(onRowClick !== undefined && 'cursor-pointer')}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell
-                    key={cell.id}
-                    className={cell.column.columnDef.meta?.className}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-            {data.items.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-48 text-center"
+    <div className="tabular-nums">
+      <Table>
+        <TableHeader>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+              {headerGroup.headers.map((header) => (
+                <TableHead
+                  key={header.id}
+                  aria-sort={
+                    header.column.getIsSorted() === 'asc'
+                      ? 'ascending'
+                      : header.column.getIsSorted()
+                        ? 'descending'
+                        : undefined
+                  }
+                  className={cn(
+                    'h-10 px-0 pr-4 font-normal',
+                    header.column.columnDef.meta?.className
+                  )}
                 >
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      {data.items.length > 0 && <Pagination table={table} />}
+                  {flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {data
+            ? table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id} className="relative">
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell
+                      key={cell.id}
+                      className={cn(
+                        'h-14 px-0 py-1.5 pr-4',
+                        cell.column.columnDef.meta?.className
+                      )}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            : Array.from({ length: pageSize }, (_, i) => (
+                <TableRow key={i} className="animate-pulse">
+                  {table.getVisibleLeafColumns().map((column) => (
+                    <TableCell
+                      key={column.id}
+                      className={cn(
+                        'h-14 px-0 py-1.5 pr-4',
+                        column.columnDef.meta?.className
+                      )}
+                    >
+                      <div className="ml-auto h-4 w-full max-w-24 rounded bg-muted first:ml-0" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+        </TableBody>
+      </Table>
+      {data && <Pagination page={page} pageSize={pageSize} total={data.total} />}
     </div>
   )
 }

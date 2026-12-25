@@ -1,4 +1,4 @@
-import { MoreHorizontal, TrashIcon, ViewIcon } from 'lucide-react'
+'use client'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -9,7 +9,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog'
 import {
   DropdownMenu,
@@ -19,103 +18,95 @@ import {
 } from '@/components/ui/dropdown-menu'
 import Spinner from '@/components/ui/spinner'
 import { useToast } from '@/components/ui/use-toast'
-import { ReceiptPath, buildPath } from '@/lib/paths'
+import { formatMoney } from '@/lib/utils'
 import { api } from '@/trpc/react'
-import { RouterOutputs } from '@/trpc/shared'
-import Link from 'next/link'
+import { CopyIcon, MoreHorizontal, TrashIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import type { ReceiptRow } from './columns'
 
-type RowDataType = RouterOutputs['receipts']['getReceipts']['items'][number]
-
-type Props = {
-  row: RowDataType
-}
-
-export default function ReceiptTableActions({ row }: Props) {
-  const [dialogOpen, setDialogOpen] = useState(false)
+export default function ReceiptTableActions({ row }: { row: ReceiptRow }) {
+  const [confirming, setConfirming] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
 
-  const deleteMutation = api.receipts.hardDeleteReceipt.useMutation()
-  const handleDelete = async () => {
-    deleteMutation.mutate(
-      {
-        receiptId: row.id,
-      },
-      {
-        onSuccess: () => {
-          toast({
-            status: 'success',
-            description: 'Receipt deleted',
-          })
+  const remove = api.receipts.hardDeleteReceipt.useMutation({
+    onSuccess: () => {
+      setConfirming(false)
+      toast({ title: 'Receipt deleted', variant: 'success' })
+      router.refresh()
+    },
+    onError: (err) => toast({ description: err.message, status: 'error' }),
+  })
 
-          router.refresh()
-          setDialogOpen(false)
-        },
-        onError: (err) => {
-          toast({
-            status: 'error',
-            description: err.message,
-          })
-        },
-      }
-    )
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(row.merchant)
+      toast({ title: `Copied “${row.merchant}”`, variant: 'success' })
+    } catch {
+      toast({ title: "Your browser didn't allow copying", status: 'error' })
+    }
   }
 
   return (
-    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+    // above the link that covers the row
+    <div className="relative z-10">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="max-w-8 h-8 w-8 p-0">
-            <span className="sr-only">Open menu</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`More for ${row.merchant}`}
+            className="text-muted-foreground"
+          >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <Link
-            href={buildPath({
-              path: ReceiptPath.Home,
-              params: {
-                receiptId: row.id,
-              },
-            })}
-          >
-            <DropdownMenuItem>
-              <ViewIcon className="mr-2 h-4 w-4" />
-              View
-            </DropdownMenuItem>
-          </Link>
-          <DialogTrigger className="w-full">
-            <DropdownMenuItem>
-              <TrashIcon className="mr-2 h-4 w-4" />
-              Delete
-            </DropdownMenuItem>
-          </DialogTrigger>
+          <DropdownMenuItem onSelect={copy}>
+            <CopyIcon className="mr-2 h-4 w-4" />
+            Copy merchant
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setConfirming(true)}>
+            <TrashIcon className="mr-2 h-4 w-4" />
+            Delete
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete receipt</DialogTitle>
-          <DialogDescription className="text-md pt-2">
-            This action cannot be undone. Are you sure you want to permanently
-            delete this receipt from our servers?
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
-          </DialogClose>
-          <Button
-            variant={'destructive'}
-            disabled={deleteMutation.isLoading}
-            onClick={handleDelete}
-          >
-            Delete
-            {deleteMutation.isLoading && <Spinner className="ml-2" />}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent
+          className="sm:max-w-sm"
+          onCloseAutoFocus={(e) => {
+            // the row and its menu button are gone after a delete
+            if (!remove.isSuccess) return
+            e.preventDefault()
+            document.querySelector('main')?.focus()
+          }}
+        >
+          <DialogHeader className="min-w-0">
+            <DialogTitle>Delete this receipt?</DialogTitle>
+            <DialogDescription className="[overflow-wrap:anywhere]">
+              {row.merchant}
+              {row.amount !== null && `, ${formatMoney(row.amount)}`}. Its items
+              go too, and this can&apos;t be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:space-x-0">
+            <DialogClose asChild>
+              <Button variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              disabled={remove.isLoading}
+              onClick={() => remove.mutate({ receiptId: row.id })}
+            >
+              {remove.isLoading && <Spinner className="mr-2 h-4 w-4" />}
+              Delete receipt
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   )
 }

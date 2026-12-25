@@ -139,8 +139,11 @@ export default function UploadReceipt({
             <p className="font-medium">
               {isDragActive ? 'Drop it here' : 'Choose a photo'}
             </p>
-            <p className="text-sm text-muted-foreground">
-              or drag one here, up to 4 MB
+            <p className="text-sm text-muted-foreground first-letter:uppercase">
+              <span className="[@media(hover:none)]:hidden">
+                or drag one here,{' '}
+              </span>
+              up to 4 MB
             </p>
           </div>
         ) : (

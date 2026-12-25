@@ -10,6 +10,7 @@ export const formatDateToLocal = (
   opts?: {
     locale?: string
     includeTime?: boolean
+    timeZone?: string
   }
 ) => {
   const date = typeof d === 'string' ? new Date(d) : d
@@ -17,6 +18,7 @@ export const formatDateToLocal = (
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: opts?.timeZone,
   }
 
   const includeTime = opts?.includeTime ?? false
@@ -53,3 +55,12 @@ const dollars = new Intl.NumberFormat('en-US', {
 /** 9.5 → "$9.50", and a real minus sign so columns line up: "−$65.95" */
 export const formatMoney = (amount: number) =>
   dollars.format(amount).replace('-', '−')
+
+/** "$1,250.50" → 1250.5. Empty means 0, and anything else that isn't an amount null. */
+export const parseMoney = (typed: string) => {
+  const digits = typed.replace(/[$,\s]/g, '')
+  if (digits === '') return 0
+  if (!/^\d*\.?\d*$/.test(digits) || digits === '.') return null
+  const amount = Math.round(Number(digits) * 100) / 100
+  return amount <= 1_000_000 ? amount : null
+}
