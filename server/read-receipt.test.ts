@@ -13,7 +13,7 @@ test('keeps the price of one item and its quantity', async () => {
   )
   assert.deepEqual(read, {
     merchant: 'Costco',
-    description: undefined,
+    description: '',
     purchases: [item],
   })
 })

@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import DataTable from '@/components/ui/data-table'
 import DataTableLoading from '@/components/ui/data-table/loading'
 import TableSearch from '@/components/ui/data-table/table-search'
-import UploadDialog from '@/components/upload/upload-dialog'
+import UploadReceipt from '@/components/upload-receipt'
 import { PathToSearchParamsMap, PrivatePath } from '@/lib/paths'
 import { api } from '@/trpc/server'
 import { parseTableState } from '@/types/table-types'
@@ -31,16 +31,12 @@ export default async function DiscoveriesPage({
     <>
       <div className="flex gap-2">
         <TableSearch placeholder="Search receipts..." className="flex-1" />
-        <UploadDialog
-          endpoint="imageUploader"
-          title={'Upload receipt'}
-          input={undefined}
-        >
+        <UploadReceipt>
           <Button>
             <UploadIcon className="w-4 h-4 mr-2" />
             Upload receipt
           </Button>
-        </UploadDialog>
+        </UploadReceipt>
       </div>
       <Suspense fallback={<DataTableLoading columns={receiptColumns} />}>
         <Table searchParams={searchParams} />

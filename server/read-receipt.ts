@@ -1,4 +1,5 @@
 import { CATEGORIES } from '@/lib/categories'
+import type { ReceiptValues } from '@/lib/receipt'
 import { z } from 'zod'
 import { AI_MODEL, openai } from './openai'
 
@@ -54,25 +55,29 @@ const responseFormat = {
   },
 }
 
-const cents = (amount: number) => Math.round(amount * 100) / 100
+export const cents = (amount: number) => Math.round(amount * 100) / 100
 
 /**
  * Turn the model's answer into a receipt we can store. Quantities are whole
  * numbers there, so 1.32 lb at $3.99 becomes one item at $5.27.
  */
-export function parseReceiptAnswer(answer: string) {
+export function parseReceiptAnswer(answer: string): ReceiptValues {
   const { merchant, description, purchases } = ReceiptPhotoSchema.parse(
     JSON.parse(answer)
   )
 
   return {
-    merchant: merchant ?? undefined,
-    description: description ?? undefined,
-    purchases: purchases.map((p) =>
-      Number.isInteger(p.quantity)
-        ? { ...p, price: cents(p.price) }
-        : { ...p, price: cents(p.price * p.quantity), quantity: 1 }
-    ),
+    merchant: (merchant ?? '').slice(0, 256),
+    description: description ?? '',
+    purchases: purchases.map(({ item, price, quantity, category }) => {
+      const whole = Number.isInteger(quantity)
+      return {
+        item: (item ?? '').slice(0, 256),
+        category,
+        price: cents(whole ? price : price * quantity),
+        quantity: whole ? quantity : 1,
+      }
+    }),
   }
 }
 

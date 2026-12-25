@@ -140,26 +140,17 @@ type Toast = Omit<ToasterToast, 'id'>
 function toast({ ...p }: Toast & { status?: 'success' | 'error' }) {
   const id = genId()
 
-  let title: Toast['title'] = p.title
-
-  // allow passing a status to infer a default title and variant
+  // allow passing a status to infer the variant
   let variant: Toast['variant'] = p.variant
   if ('status' in p && p.status === 'success') {
     variant = 'success'
-    if (!title) {
-      title = 'Success!'
-    }
   } else if ('status' in p && p.status === 'error') {
     variant = 'destructive'
-    if (!title) {
-      title = 'Uh oh!'
-    }
   }
 
   const props: Toast = {
     ...p,
     variant,
-    title,
   }
 
   const update = (props: ToasterToast) =>
