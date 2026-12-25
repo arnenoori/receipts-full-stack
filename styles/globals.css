@@ -31,9 +31,6 @@
     --border: 0 0% 90%;
     --input: 0 0% 87%;
 
-    --success: 160 84% 27%;
-    --success-foreground: 0 0% 100%;
-
     --ring: 160 84% 27%;
     --radius: 0.5rem;
   }
@@ -66,9 +63,6 @@
     --border: 0 0% 15%;
     --input: 0 0% 20%;
 
-    --success: 160 84% 27%;
-    --success-foreground: 0 0% 100%;
-
     --ring: 160 60% 45%;
   }
 }
@@ -80,24 +74,6 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
-  }
-}
-
-@layer utilities {
-  .step {
-    counter-increment: step;
-  }
-
-  .step:before {
-    @apply absolute w-9 h-9 bg-muted rounded-full font-mono font-medium text-center text-base inline-flex items-center justify-center -indent-px border-4 border-background;
-    @apply ml-[-50px] mt-[-4px];
-    content: counter(step);
-  }
-}
-
-@media (max-width: 640px) {
-  .container {
-    @apply px-4;
   }
 }
 
