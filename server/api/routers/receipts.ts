@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { createTRPCRouter, protectedProcedure } from '../trpc'
 
 import { explainAiError } from '@/server/openai'
-import { readReceiptPhoto } from '@/server/read-receipt'
+import { cents, readReceiptPhoto } from '@/server/read-receipt'
 import { TRPCError } from '@trpc/server'
 import { randomUUID } from 'crypto'
 
@@ -151,6 +151,8 @@ export const receiptsRouter = createTRPCRouter({
 
       // the order they have on the receipt, see saveReceipt
       item.purchases.sort((a, b) => (a.id < b.id ? -1 : 1))
+      // MySQL returns a stored 1.49 as 1.4900000095367432 here
+      for (const p of item.purchases) p.price = cents(p.price)
 
       return item
     }),
