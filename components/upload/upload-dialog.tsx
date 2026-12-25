@@ -13,7 +13,7 @@ import { OurFileRouter } from '@/server/uploadthing/core'
 import { CloudArrowUpIcon } from '@heroicons/react/24/outline'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { inferEndpointInput } from 'uploadthing/server'
+import { inferEndpointInput } from 'uploadthing/types'
 import { useToast } from '../ui/use-toast'
 import { UploadDropzone } from './upload-dropzone'
 

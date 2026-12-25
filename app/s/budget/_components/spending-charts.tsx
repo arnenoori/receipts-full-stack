@@ -38,11 +38,8 @@ export default function SpendingChart({
   for (const receipt of receiptsData) {
     for (const purchase of receipt.purchases) {
       if (!purchase.category) continue
-      if (categoryToPurchasesMap[purchase.category]) {
-        categoryToPurchasesMap[purchase.category] += purchase.price
-      } else {
-        categoryToPurchasesMap[purchase.category] = purchase.price
-      }
+      categoryToPurchasesMap[purchase.category] =
+        (categoryToPurchasesMap[purchase.category] ?? 0) + purchase.price
     }
   }
 

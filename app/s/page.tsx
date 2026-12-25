@@ -13,10 +13,10 @@ import receiptColumns from './_components/columns'
 async function Table({
   searchParams,
 }: {
-  searchParams?: PathToSearchParamsMap[typeof PrivatePath.Home]
+  searchParams?: Promise<PathToSearchParamsMap[typeof PrivatePath.Home]>
 }) {
   const discoveries = await api.receipts.getReceipts.query(
-    parseTableState(searchParams)
+    parseTableState(await searchParams)
   )
 
   return <DataTable columns={receiptColumns} data={discoveries} />
@@ -25,7 +25,7 @@ async function Table({
 export default async function DiscoveriesPage({
   searchParams,
 }: {
-  searchParams?: PathToSearchParamsMap[typeof PrivatePath.Home]
+  searchParams?: Promise<PathToSearchParamsMap[typeof PrivatePath.Home]>
 }) {
   return (
     <>

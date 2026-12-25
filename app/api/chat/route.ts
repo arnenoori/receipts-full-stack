@@ -2,7 +2,7 @@
 
 import { db } from '@/server/db'
 import { CATEGORIES, budgets, purchases, receipts } from '@/server/db/schema'
-import { auth } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 import { OpenAIStream, StreamingTextResponse } from 'ai'
 import { and, desc, eq, getTableColumns, sum } from 'drizzle-orm'
 import OpenAI from 'openai'
@@ -15,6 +15,13 @@ export const runtime = 'edge'
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY!,
 })
+
+// The `ai` package's types predate this version of `openai`; the stream itself
+// has the same shape.
+const createCompletion = (
+  body: ChatCompletionCreateParams
+): Promise<Parameters<typeof OpenAIStream>[0]> =>
+  openai.chat.completions.create(body) as Promise<any>
 
 const functions: ChatCompletionCreateParams.Function[] = [
   {
@@ -107,14 +114,14 @@ export async function POST(req: Request) {
   // Extract the `messages` from the body of the request
   const { messages } = await req.json()
 
-  const authData = auth()
+  const authData = await auth()
 
   if (!authData.userId) {
     throw new Error('Not authenticated')
   }
 
   // Request the OpenAI API for the response based on the prompt
-  const response = await openai.chat.completions.create({
+  const response = await createCompletion({
     model: 'gpt-3.5-turbo',
     stream: true,
     messages: messages,
@@ -169,7 +176,7 @@ export async function POST(req: Request) {
             total: budget[category as keyof typeof budget],
             remaining: remaining,
           })
-          return openai.chat.completions.create({
+          return createCompletion({
             messages: [...messages, ...newMessages],
             stream: true,
             model: 'gpt-3.5-turbo-0613',
@@ -180,7 +187,7 @@ export async function POST(req: Request) {
 
         // `createFunctionCallMessages` constructs the relevant "assistant" and "function" messages for you
         const newMessages = createFunctionCallMessages(budget ?? {})
-        return openai.chat.completions.create({
+        return createCompletion({
           messages: [...messages, ...newMessages],
           stream: true,
           model: 'gpt-3.5-turbo-0613',
@@ -209,7 +216,7 @@ export async function POST(req: Request) {
 
         // `createFunctionCallMessages` constructs the relevant "assistant" and "function" messages for you
         const newMessages = createFunctionCallMessages(result ?? {})
-        return openai.chat.completions.create({
+        return createCompletion({
           messages: [...messages, ...newMessages],
           stream: true,
           model: 'gpt-3.5-turbo-0613',
@@ -234,7 +241,7 @@ export async function POST(req: Request) {
         const newMessages = createFunctionCallMessages(
           JSON.parse(JSON.stringify(result ?? { error: 'No receipt found' }))
         )
-        return openai.chat.completions.create({
+        return createCompletion({
           messages: [...messages, ...newMessages],
           stream: true,
           model: 'gpt-3.5-turbo-0613',
@@ -265,7 +272,7 @@ export async function POST(req: Request) {
         const newMessages = createFunctionCallMessages(
           JSON.parse(JSON.stringify(result ?? { error: 'No purchases found' }))
         )
-        return openai.chat.completions.create({
+        return createCompletion({
           messages: [...messages, ...newMessages],
           stream: true,
           model: 'gpt-3.5-turbo-0613',
@@ -280,7 +287,7 @@ export async function POST(req: Request) {
         const result = numbers.reduce((a, b) => a + b, 0)
 
         const newMessages = createFunctionCallMessages({ result })
-        return openai.chat.completions.create({
+        return createCompletion({
           messages: [...messages, ...newMessages],
           stream: true,
           model: 'gpt-3.5-turbo-0613',

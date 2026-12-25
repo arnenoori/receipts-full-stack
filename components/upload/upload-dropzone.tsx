@@ -1,9 +1,7 @@
 'use client'
 
-import type { FileWithPath } from '@uploadthing/react'
-import { useDropzone } from '@uploadthing/react/hooks'
+import { useDropzone } from '@uploadthing/react'
 import {
-  allowedContentTextLabelGenerator,
   generateClientDropzoneAccept,
   generatePermittedFileTypes,
 } from 'uploadthing/client'
@@ -14,7 +12,7 @@ import { OurFileRouter } from '@/server/uploadthing/core'
 import { CloudArrowUpIcon } from '@heroicons/react/24/outline'
 import { ImageIcon, TrashIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { inferEndpointInput } from 'uploadthing/server'
+import { inferEndpointInput } from 'uploadthing/types'
 import { Button } from '../ui/button'
 import Spinner from '../ui/spinner'
 
@@ -25,17 +23,17 @@ export function UploadDropzone<T extends keyof OurFileRouter>(props: {
   input: inferEndpointInput<OurFileRouter[T]>
   options: Options
 }) {
-  const { startUpload, isUploading, permittedFileInfo } = useUploadThing(
+  const { startUpload, isUploading, routeConfig } = useUploadThing(
     props.endpoint,
     props.options
   )
 
   const [files, setFiles] = useState<File[]>([])
-  const onDrop = useCallback((acceptedFiles: FileWithPath[]) => {
+  const onDrop = useCallback((acceptedFiles: File[]) => {
     setFiles(acceptedFiles)
   }, [])
 
-  const { fileTypes } = generatePermittedFileTypes(permittedFileInfo?.config)
+  const { fileTypes } = generatePermittedFileTypes(routeConfig)
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -59,7 +57,7 @@ export function UploadDropzone<T extends keyof OurFileRouter>(props: {
             Choose a file or drag & drop it here.
           </p>
           <p className="text-xs text-muted-foreground">
-            {allowedContentTextLabelGenerator(permittedFileInfo?.config)}
+            {`Image (${routeConfig?.image?.maxFileSize ?? '4MB'})`}
           </p>
           {files.length > 0 ? (
             <>

@@ -6,7 +6,7 @@ import {
   buildPath,
   getPermissions,
 } from '@/lib/paths'
-import { authMiddleware } from '@clerk/nextjs'
+import { clerkMiddleware } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { pathToRegexp } from 'path-to-regexp'
 
@@ -29,52 +29,46 @@ const redirectToApp = (req: NextRequest): NextResponse => {
   return redirectToPath(home, req.url)
 }
 
-export default authMiddleware({
-  // Clerk skips addresses that look like a file unless told otherwise. The
-  // matcher below already leaves real files out, and a receipt address with a
-  // dot in it still needs a login.
-  ignoredRoutes: ['/_next(.*)'],
-  afterAuth: async (auth, req) => {
-    const pathname = req.nextUrl.pathname
+export default clerkMiddleware(async (auth, req) => {
+  const pathname = req.nextUrl.pathname
 
-    const matchingPath = (Object.keys(PermissionsMap) as Path[]).find(
-      (path) => {
-        const re = pathToRegexp(path)
-        const match = re.exec(pathname)
+  const matchingPath = (Object.keys(PermissionsMap) as Path[]).find(
+    (path) => {
+      const re = pathToRegexp(path)
+      const match = re.exec(pathname)
 
-        if (!match) {
-          return false
-        }
-
-        return true
+      if (!match) {
+        return false
       }
+
+      return true
+    }
+  )
+
+  if (!matchingPath) {
+    return showNotFound(req)
+  }
+
+  const permissions = getPermissions(matchingPath)
+  const { userId: isLoggedIn } = await auth()
+
+  if (!isLoggedIn && permissions.authState === 'logged-in') {
+    // if the user is not logged in and the path requires them to be logged in
+    // redirect them to the sign in page
+    return redirectToPath(
+      buildPath({
+        path: AuthPath.SignIn,
+        searchParams: { redirect: new URL(req.url).pathname },
+      }),
+      req.url
     )
+  } else if (isLoggedIn && permissions.authState === 'logged-out') {
+    // if the user is logged in and the path requires them to be logged out
+    // take them to their receipts
+    return redirectToApp(req)
+  }
 
-    if (!matchingPath) {
-      return showNotFound(req)
-    }
-
-    const permissions = getPermissions(matchingPath)
-    const isLoggedIn = auth.userId
-
-    if (!isLoggedIn && permissions.authState === 'logged-in') {
-      // if the user is not logged in and the path requires them to be logged in
-      // redirect them to the sign in page
-      return redirectToPath(
-        buildPath({
-          path: AuthPath.SignIn,
-          searchParams: { redirect: new URL(req.url).pathname },
-        }),
-        req.url
-      )
-    } else if (isLoggedIn && permissions.authState === 'logged-out') {
-      // if the user is logged in and the path requires them to be logged out
-      // take them to their receipts
-      return redirectToApp(req)
-    }
-
-    return NextResponse.next()
-  },
+  return NextResponse.next()
 })
 
 export const config = {

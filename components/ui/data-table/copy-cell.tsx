@@ -19,7 +19,7 @@ type Props = {
       value?: string
     }
   | {
-      children: ReactElement
+      children: ReactElement<{ onClick?: MouseEventHandler }>
       value: string
     }
 )

@@ -7,7 +7,6 @@ import { PublicPath, buildPath } from '@/lib/paths'
 import { cn, toTitleCase, truncate } from '@/lib/utils'
 import { useClerk } from '@clerk/nextjs'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback } from '../ui/avatar'
 import { Button } from '../ui/button'
 import {
@@ -28,11 +27,10 @@ export default function UserDropdown({
   className?: string
 }) {
   const { user, signOut } = useClerk()
-  const router = useRouter()
 
   const handleSignOut = () => {
     // go home once the session is gone, so the page there shows "Login" again
-    signOut(() => router.push(buildPath({ path: PublicPath.Home })))
+    signOut({ redirectUrl: buildPath({ path: PublicPath.Home }) })
   }
 
   const { setTheme, theme } = useTheme()

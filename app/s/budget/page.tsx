@@ -1,5 +1,3 @@
-'use server'
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { api } from '@/trpc/server'
 import BudgetChart from './_components/budget-charts'

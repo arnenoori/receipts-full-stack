@@ -1,5 +1,3 @@
-'use server'
-
 import { api } from '@/trpc/server'
 import { isNotFoundError } from '@/trpc/shared'
 import Image from 'next/image'
@@ -9,9 +7,9 @@ import PurchasesForm from './_components/purchases-form'
 export default async function ReceiptPage({
   params,
 }: {
-  params: { receiptId: string }
+  params: Promise<{ receiptId: string }>
 }) {
-  const data = await api.receipts.getReceiptById.query(params).catch((err) => {
+  const data = await api.receipts.getReceiptById.query(await params).catch((err) => {
     if (isNotFoundError(err)) notFound()
     throw err
   })
