@@ -1,8 +1,0 @@
-{
-  "devDependencies": {
-    "supabase": "^1.68.6"
-  },
-  "dependencies": {
-    "fastapi": "^0.0.8"
-  }
-}

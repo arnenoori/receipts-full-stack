@@ -77,31 +77,6 @@ type SearchParams<P> = P extends keyof PathToSearchParamsMap
   : never
 
 /**
- * Parse the search params from a url into a type-safe object
- * based on the path.
- *
- * @param path The path to parse the search params for
- * @param searchParams The search params to parse
- *
- * @returns The parsed search params
- */
-export const parseUrlSearchParamsForPath = <P extends Path>(
-  _: P,
-  searchParams: URLSearchParams
-): SearchParams<P> => {
-  type Result = SearchParams<P>
-
-  const result: Partial<Result> = {}
-
-  searchParams.forEach((value, key) => {
-    const k = key as keyof SearchParams<P>
-    result[k] = value as SearchParams<P>[keyof SearchParams<P>]
-  })
-
-  return result as Result
-}
-
-/**
  * Build a path with the valid params and search params
  *
  * This is a type-safe way to build paths. It will make sure that the path
