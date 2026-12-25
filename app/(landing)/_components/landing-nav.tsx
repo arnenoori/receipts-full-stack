@@ -1,18 +1,13 @@
-import AccountLinks from './account-links'
-
 import Logo from '@/components/ui/logo'
+import AccountLinks from './account-links'
 
 export default function LandingNav() {
   return (
-    <header className="flex h-20 w-full items-center justify-center">
-      <div className="mx-5 flex w-full items-center px-16 py-4">
-        <div className="flex flex-1 gap-2">
-          <Logo />
-        </div>
-        <div className="hidden flex-1 justify-end gap-2 lg:flex">
-          <AccountLinks />
-        </div>
-      </div>
+    <header className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between px-4 sm:px-6">
+      <Logo />
+      <nav aria-label="Account" className="-mr-3 flex items-center">
+        <AccountLinks />
+      </nav>
     </header>
   )
 }

@@ -115,3 +115,17 @@ input[type='number']::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* The example on the home page: pointing at a line, on paper or in the app,
+   marks the same line on the other side. */
+@media (hover: hover) {
+  .paired-lines:has([data-line='0']:hover) [data-line='0'],
+  .paired-lines:has([data-line='1']:hover) [data-line='1'],
+  .paired-lines:has([data-line='2']:hover) [data-line='2'],
+  .paired-lines:has([data-line='3']:hover) [data-line='3'] {
+    --mark: hsl(var(--primary) / 0.15);
+    background-color: var(--mark);
+    /* a little wider than the text, without moving anything */
+    box-shadow: -8px 0 var(--mark), 8px 0 var(--mark);
+  }
+}

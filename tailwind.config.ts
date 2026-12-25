@@ -158,6 +158,11 @@ const config: Config = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        rain: {
+          '0%': { transform: 'translateY(-34px)', opacity: '0' },
+          '25%, 65%': { opacity: '1' },
+          '100%': { transform: 'translateY(38px)', opacity: '0' },
+        },
         fade: {
           from: { opacity: '0' },
           to: { opacity: '1' },
@@ -166,6 +171,7 @@ const config: Config = {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        rain: 'rain 1.4s linear infinite both',
         fade: 'fade 0.2s ease-out',
         'fade-long': 'fade 1s ease-in-out',
       },
