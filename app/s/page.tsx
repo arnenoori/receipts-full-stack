@@ -28,9 +28,9 @@ export default async function DiscoveriesPage({
   searchParams?: Promise<PathToSearchParamsMap[typeof PrivatePath.Home]>
 }) {
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <div className="flex gap-2">
-        <TableSearch placeholder="Search receipts..." className="flex-1" />
+        <TableSearch placeholder="Search" className="min-w-0 flex-1" />
         <UploadReceipt>
           <Button>
             <UploadIcon className="w-4 h-4 mr-2" />
@@ -41,6 +41,6 @@ export default async function DiscoveriesPage({
       <Suspense fallback={<DataTableLoading columns={receiptColumns} />}>
         <Table searchParams={searchParams} />
       </Suspense>
-    </>
+    </div>
   )
 }

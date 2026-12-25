@@ -49,7 +49,7 @@ export default function Chat() {
           Ask a question below!
         </div>
       )}
-      <div className="flex flex-col py-8 gap-4 w-full max-w-7xl mx-auto">
+      <div className="flex flex-col gap-4 pb-32">
         {messages.map((message, index) => (
           <div
             key={index}
@@ -58,7 +58,7 @@ export default function Chat() {
             }`}
           >
             <div
-              className={`flex items-center gap-2 max-w-[40vw] p-2 px-4 rounded-sm ${
+              className={`flex items-center gap-2 max-w-[85%] sm:max-w-[65%] p-2 px-4 rounded-sm ${
                 message.role === 'assistant'
                   ? 'bg-primary text-white'
                   : 'bg-muted'
@@ -74,7 +74,7 @@ export default function Chat() {
           </p>
         )}
       </div>
-      <div className="pb-2 pr-1 fixed bottom-6 right-16 left-16">
+      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-5xl bg-background px-4 pb-4 sm:px-6 sm:pb-6">
         <form
           className="relative flex w-full items-end gap-4 rounded bg-muted p-2 pl-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
           onSubmit={handleSubmit}

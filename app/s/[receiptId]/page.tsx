@@ -19,7 +19,7 @@ export default async function ReceiptPage({
     })
 
   return (
-    <div className="grid gap-8 pb-16 pt-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+    <div className="grid gap-8 pb-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
       <a
         href={receipt.imageUrl}
         target="_blank"

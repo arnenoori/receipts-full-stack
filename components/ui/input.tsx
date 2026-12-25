@@ -35,13 +35,13 @@ const SearchInput = React.forwardRef<HTMLInputElement, InputProps>(
         <label htmlFor="search" className="sr-only">
           Search
         </label>
-        <SearchIcon className="text-muted-foreground h-5 w-5" />
+        <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <input
           ref={ref}
           type="search"
           name="search"
           placeholder={props.placeholder ?? 'Search...'}
-          className="flex-1 h-full py-2 border-0 bg-transparent placeholder:text-muted-foreground focus:outline-none focus:ring-0"
+          className="min-w-0 flex-1 h-full py-2 border-0 bg-transparent placeholder:text-muted-foreground focus:outline-none focus:ring-0"
           {...props}
         />
       </form>
