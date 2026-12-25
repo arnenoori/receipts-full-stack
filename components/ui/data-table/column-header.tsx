@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { TableSearchParamsKeys } from '@/lib/paths'
 import { cn } from '@/lib/utils'
+import { parseTableState } from '@/types/table-types'
 import { Column } from '@tanstack/react-table'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
@@ -32,9 +33,8 @@ export default function ColumnHeader<TData, TValue>({
   const pathname = usePathname()
   const { replace } = useRouter()
 
-  const currentSortBy = searchParams.get(TableSearchParamsKeys.SortBy) || ''
-  const currentSortDirection =
-    searchParams.get(TableSearchParamsKeys.SortDirection) || ''
+  const { sortBy: currentSortBy, sortDirection: currentSortDirection } =
+    parseTableState(searchParams)
 
   const deleteSort = () => {
     const params = new URLSearchParams(searchParams)

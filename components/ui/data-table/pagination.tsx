@@ -33,9 +33,8 @@ export default function Pagination<TData>({
   const pathname = usePathname()
   const { replace } = useRouter()
 
-  const { page: currentPage, pageSize: currentPageSize } = parseTableState(
-    Object.fromEntries(searchParams)
-  )
+  const { page: currentPage, pageSize: currentPageSize } =
+    parseTableState(searchParams)
 
   const setPageIndex = (pageIx: number) => {
     const params = new URLSearchParams(searchParams)

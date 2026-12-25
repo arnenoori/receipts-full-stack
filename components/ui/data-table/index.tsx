@@ -8,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { TableSearchParamsKeys } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { parseTableState } from '@/types/table-types'
 import {
@@ -55,14 +54,12 @@ export default function DataTable<
   const columns =
     'columns' in props ? props.columns : props.dynamicColumnGenerator(data)
 
-  const { page: currentPage, pageSize: currentPageSize } = parseTableState(
-    Object.fromEntries(searchParams)
-  )
-
-  const currentSortDirection =
-    searchParams.get(TableSearchParamsKeys.SortDirection) || undefined
-  const currentSortField =
-    searchParams.get(TableSearchParamsKeys.SortBy) || undefined
+  const {
+    page: currentPage,
+    pageSize: currentPageSize,
+    sortBy: currentSortField,
+    sortDirection: currentSortDirection,
+  } = parseTableState(searchParams)
 
   const table = useReactTable({
     data: data.items,
@@ -70,15 +67,9 @@ export default function DataTable<
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     state: {
-      sorting:
-        currentSortDirection && currentSortField
-          ? [
-              {
-                id: currentSortField,
-                desc: currentSortDirection === 'desc',
-              },
-            ]
-          : [],
+      sorting: currentSortField
+        ? [{ id: currentSortField, desc: currentSortDirection === 'desc' }]
+        : [],
       pagination: {
         pageIndex: currentPage - 1,
         pageSize: currentPageSize,
