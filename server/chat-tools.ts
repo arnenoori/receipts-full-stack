@@ -1,8 +1,10 @@
-import { and, desc, eq, getTableColumns, sum } from 'drizzle-orm'
+import { CATEGORIES, Category } from '@/lib/categories'
+import { and, desc, eq, getTableColumns, isNull, or } from 'drizzle-orm'
 import type { ChatCompletionTool } from 'openai/resources'
 import { z } from 'zod'
 import { db } from './db'
-import { CATEGORIES, budgets, purchases, receipts } from './db/schema'
+import { purchases, receipts } from './db/schema'
+import { getMonth } from './spending'
 
 const category = {
   type: 'string',
@@ -32,12 +34,12 @@ const describe = (
 export const chatTools = [
   describe(
     'get_monthly_budget',
-    'Get the monthly budget for a category, and how much of it is left',
+    "Get this month's budget for a category, and how much of it is left",
     { category }
   ),
   describe(
     'get_monthly_spend',
-    'Get the amount the user has spent in the last month for a category',
+    'Get the amount the user has spent on a category this month',
     { category }
   ),
   describe(
@@ -55,22 +57,11 @@ export const chatTools = [
   ),
 ]
 
-const toBudgetColumn = (category: string) =>
-  category.replace(/_(\w)/g, (_, letter) =>
-    letter.toUpperCase()
-  ) as keyof typeof budgets.$inferSelect
-
-async function getSpend(userId: string, category: (typeof CATEGORIES)[number]) {
-  const [result] = await db
-    .select({ total: sum(purchases.price) })
-    .from(purchases)
-    .innerJoin(
-      receipts,
-      and(eq(purchases.receiptId, receipts.id), eq(receipts.userId, userId))
-    )
-    .where(eq(purchases.category, category))
-
-  return Number(result?.total ?? 0)
+async function getCategoryMonth(userId: string, category: Category) {
+  const { categories } = await getMonth(userId)
+  const month = categories.find((c) => c.category === category)
+  if (!month) throw new Error(`No numbers for ${category}`)
+  return month
 }
 
 /** Run one tool the model asked for, always limited to this user's data. */
@@ -80,16 +71,13 @@ export async function runChatTool(userId: string, name: string, json: string) {
   switch (name) {
     case 'get_monthly_budget': {
       const { category } = CategorySchema.parse(args)
-      const budget = await db.query.budgets.findFirst({
-        where: eq(budgets.userId, userId),
-      })
-      if (!budget) return { error: 'No budget has been set yet' }
-      const total = Number(budget[toBudgetColumn(category)])
-      return { total, remaining: total - (await getSpend(userId, category)) }
+      const { spent, budget } = await getCategoryMonth(userId, category)
+      return { category, budget, spent, left: Math.round((budget - spent) * 100) / 100 }
     }
     case 'get_monthly_spend': {
       const { category } = CategorySchema.parse(args)
-      return { category, totalSpend: await getSpend(userId, category) }
+      const { spent } = await getCategoryMonth(userId, category)
+      return { category, spent }
     }
     case 'get_purchases': {
       const { category } = CategorySchema.parse(args)
@@ -103,7 +91,12 @@ export async function runChatTool(userId: string, name: string, json: string) {
           receipts,
           and(eq(purchases.receiptId, receipts.id), eq(receipts.userId, userId))
         )
-        .where(eq(purchases.category, category))
+        .where(
+          // items without a category count as "other", as in the totals
+          category === 'other'
+            ? or(eq(purchases.category, category), isNull(purchases.category))
+            : eq(purchases.category, category)
+        )
         .orderBy(desc(receipts.createdAt))
         .limit(10)
     }

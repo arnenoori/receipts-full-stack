@@ -46,15 +46,10 @@ export const startsWithVowel = (str: string) => {
   return /^[aeiou]/i.test(str)
 }
 
-export const camelCaseToTitleCase = (str: string) => {
-  return str
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/^./, (str) => str.toUpperCase())
-}
-
-export const snakeCaseToTitleCase = (str: string) => {
-  return str
-    .replace(/_/g, ' ')
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/^./, (str) => str.toUpperCase())
-}
+const dollars = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+})
+/** 9.5 → "$9.50", and a real minus sign so columns line up: "−$65.95" */
+export const formatMoney = (amount: number) =>
+  dollars.format(amount).replace('-', '−')

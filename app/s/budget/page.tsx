@@ -1,34 +1,23 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { api } from '@/trpc/server'
-import BudgetChart from './_components/budget-charts'
 import BudgetForm from './_components/budget-form'
-import SpendingCharts from './_components/spending-charts'
+import MonthOverview from './_components/month-overview'
 
-export default async function Page({}: {}) {
-  const budget = await api.budgets.getMyBudget.query()
-  const receiptData = await api.receipts.getMyReceipts.query()
+export default async function Page() {
+  const month = await api.budgets.getMonth.query()
 
   return (
-    <>
-      <Tabs
-        defaultValue="budget"
-        className="w-full justify-center items-center flex flex-col"
-      >
-        <TabsList className="mx-auto">
-          <TabsTrigger value="budget">Budget Overview</TabsTrigger>
-          <TabsTrigger value="spending">Spending Overview</TabsTrigger>
-          <TabsTrigger value="update">Update Your Budget</TabsTrigger>
-        </TabsList>
-        <TabsContent value="spending" className="max-w-3xl">
-          <SpendingCharts receiptsData={receiptData} />
-        </TabsContent>
-        <TabsContent value="budget" className="max-w-3xl">
-          <BudgetChart receiptsData={receiptData} />
-        </TabsContent>
-        <TabsContent value="update" className="w-full">
-          <BudgetForm budget={budget} />
-        </TabsContent>
-      </Tabs>
-    </>
+    <Tabs defaultValue="month" className="mx-auto w-full max-w-3xl pb-16">
+      <TabsList>
+        <TabsTrigger value="month">This month</TabsTrigger>
+        <TabsTrigger value="update">Update your budget</TabsTrigger>
+      </TabsList>
+      <TabsContent value="month" className="mt-8">
+        <MonthOverview month={month} />
+      </TabsContent>
+      <TabsContent value="update">
+        <BudgetForm categories={month.categories} />
+      </TabsContent>
+    </Tabs>
   )
 }

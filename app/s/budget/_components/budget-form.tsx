@@ -7,24 +7,24 @@ import SectionHeader from '@/components/ui/section-header'
 import { Separator } from '@/components/ui/separator'
 import Spinner from '@/components/ui/spinner'
 import { useToast } from '@/components/ui/use-toast'
-import { camelCaseToTitleCase } from '@/lib/utils'
-import { Budget } from '@/server/db/schema'
+import { Category, budgetColumn, categoryLabel } from '@/lib/categories'
 import { api } from '@/trpc/react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-export default function BudgetForm({ budget }: { budget: Budget }) {
-  const excludeKeys = ['userId', 'createdAt', 'updatedAt'] as const
+type Values = Record<ReturnType<typeof budgetColumn>, number>
 
-  const filteredBudget = Object.fromEntries(
-    Object.entries(budget).filter(([key]) => !excludeKeys.includes(key as any))
-  ) as Omit<Budget, (typeof excludeKeys)[number]>
-
-  type Categories = keyof typeof filteredBudget
-
-  const [values, setValues] = useState<Record<Categories, number>>({
-    ...filteredBudget,
-  })
+export default function BudgetForm({
+  categories,
+}: {
+  categories: { category: Category; budget: number }[]
+}) {
+  const [values, setValues] = useState(
+    () =>
+      Object.fromEntries(
+        categories.map((c) => [budgetColumn(c.category), c.budget])
+      ) as Values
+  )
 
   const { toast } = useToast()
   const router = useRouter()
@@ -61,19 +61,17 @@ export default function BudgetForm({ budget }: { budget: Budget }) {
       </SectionHeader>
       <Separator />
       <div>
-        {Object.entries(filteredBudget).map(([key, value]) => {
+        {categories.map(({ category }) => {
+          const key = budgetColumn(category)
           return (
             <div key={key} className="py-6 border-b flex flex-col gap-4">
-              <Label htmlFor={key}>{camelCaseToTitleCase(key)}</Label>
+              <Label htmlFor={key}>{categoryLabel(category)}</Label>
               <Input
-                defaultValue={value}
+                id={key}
                 name={key}
-                value={values[key as Categories]}
+                value={values[key]}
                 onChange={(e) => {
-                  setValues({
-                    ...values,
-                    [key]: Number(e.target.value),
-                  })
+                  setValues({ ...values, [key]: Number(e.target.value) })
                 }}
               />
             </div>

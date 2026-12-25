@@ -8,7 +8,6 @@ const config: Config = {
     './app/**/*.{ts,tsx}',
     './lib/**/*.{ts,tsx}',
     './src/**/*.{ts,tsx}',
-    './node_modules/@tremor/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     container: {
@@ -210,7 +209,6 @@ const config: Config = {
   ],
   plugins: [
     require('tailwindcss-animate'),
-    require('@headlessui/tailwindcss'),
   ],
 }
 
