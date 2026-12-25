@@ -55,7 +55,7 @@ const responseFormat = {
   },
 }
 
-const cents = (amount: number) => Math.round(amount * 100) / 100
+export const cents = (amount: number) => Math.round(amount * 100) / 100
 
 /**
  * Turn the model's answer into a receipt we can store. Quantities are whole
