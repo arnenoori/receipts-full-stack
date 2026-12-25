@@ -4,7 +4,7 @@ import type { DBTransaction, DBType } from '@/server/db'
 import { purchases, receipts } from '@/server/db/schema'
 import { trpcBadRequestError, trpcNotFoundError } from '@/trpc/shared'
 import { TableStateSchema } from '@/types/table-types'
-import { SQL, and, countDistinct, eq, getTableColumns, like } from 'drizzle-orm'
+import { SQL, and, asc, count, desc, eq, like } from 'drizzle-orm'
 import { z } from 'zod'
 import { createTRPCRouter, protectedProcedure } from '../trpc'
 
@@ -100,33 +100,31 @@ export const receiptsRouter = createTRPCRouter({
         input,
       })
 
+      // Same direction as the sort, so the index can serve both. Without it, a
+      // receipt could show up on two pages.
+      const settleTies = input.sortDirection === 'asc' ? asc : desc
+
       const w: SQL[] = [eq(receipts.userId, ctx.auth.userId)]
 
       if (input.query) {
         w.push(like(receipts.merchant, `%${input.query}%`))
       }
 
-      const items = await ctx.db
-        .select({
-          ...getTableColumns(receipts),
-        })
-        .from(receipts)
-        .where(and(...w))
-        .orderBy(orderBy)
-        .limit(input.pageSize)
-        .offset((input.page - 1) * input.pageSize)
+      const [items, [total]] = await Promise.all([
+        ctx.db
+          .select()
+          .from(receipts)
+          .where(and(...w))
+          .orderBy(orderBy, settleTies(receipts.id))
+          .limit(input.pageSize)
+          .offset((input.page - 1) * input.pageSize),
+        ctx.db
+          .select({ count: count() })
+          .from(receipts)
+          .where(and(...w)),
+      ])
 
-      const total = await ctx.db
-        .select({
-          count: countDistinct(receipts.id),
-        })
-        .from(receipts)
-        .where(and(...w))
-
-      return {
-        items,
-        total: total[0] ? total[0].count : 0,
-      }
+      return { items, total: total?.count ?? 0 }
     }),
   getReceiptById: protectedProcedure
     .input(
@@ -163,16 +161,15 @@ export const receiptsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      await ctx.db
-        .delete(receipts)
-        .where(
-          and(
-            eq(receipts.id, input.receiptId),
-            eq(receipts.userId, ctx.auth.userId)
-          )
-        )
+      const receipt = await findOwnReceipt(ctx, input.receiptId)
+      await ctx.db.transaction(async (tx) => {
+        // same order as a save, so the two cannot block each other
+        await lockReceipt(tx, receipt.id)
+        await tx.delete(purchases).where(eq(purchases.receiptId, receipt.id))
+        await tx.delete(receipts).where(eq(receipts.id, receipt.id))
+      })
 
-      return { successs: true }
+      return { success: true }
     }),
   /** Read the photo for the form. Nothing is saved until the person saves. */
   extractReceiptData: protectedProcedure

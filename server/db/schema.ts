@@ -1,7 +1,8 @@
 import { CATEGORIES } from '@/lib/categories'
 import { relations, sql } from 'drizzle-orm'
 import {
-  float,
+  decimal,
+  index,
   int,
   mysqlEnum,
   mysqlTableCreator,
@@ -12,6 +13,10 @@ import {
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
 
 export const DB_NAMESPACE = 'csc_480_'
+
+// Dollars and cents, exactly. A float only keeps six digits.
+const money = (name: string) =>
+  decimal(name, { precision: 10, scale: 2, mode: 'number' })
 
 const mysqlTable = mysqlTableCreator((name) => `${DB_NAMESPACE}${name}`)
 
@@ -29,26 +34,26 @@ export const budgets = mysqlTable('budgets', {
     .default(sql`CURRENT_TIMESTAMP`)
     .onUpdateNow()
     .notNull(),
-  groceries: float('groceries').notNull().default(100),
-  clothingAndAccessories: float('clothing_and_accessories')
+  groceries: money('groceries').notNull().default(100),
+  clothingAndAccessories: money('clothing_and_accessories')
     .notNull()
     .default(100),
-  electronics: float('electronics').notNull().default(100),
-  homeAndGarden: float('home_and_garden').notNull().default(100),
-  healthAndBeauty: float('health_and_beauty').notNull().default(100),
-  entertainment: float('entertainment').notNull().default(100),
-  travel: float('travel').notNull().default(100),
-  automotive: float('automotive').notNull().default(100),
-  services: float('services').notNull().default(100),
-  giftsAndSpecialOccasions: float('gifts_and_special_occasions')
+  electronics: money('electronics').notNull().default(100),
+  homeAndGarden: money('home_and_garden').notNull().default(100),
+  healthAndBeauty: money('health_and_beauty').notNull().default(100),
+  entertainment: money('entertainment').notNull().default(100),
+  travel: money('travel').notNull().default(100),
+  automotive: money('automotive').notNull().default(100),
+  services: money('services').notNull().default(100),
+  giftsAndSpecialOccasions: money('gifts_and_special_occasions')
     .notNull()
     .default(100),
-  education: float('education').notNull().default(100),
-  fitnessAndSports: float('fitness_and_sports').notNull().default(100),
-  pets: float('pets').notNull().default(100),
-  officeSupplies: float('office_supplies').notNull().default(100),
-  financialServices: float('financial_services').notNull().default(100),
-  other: float('other').notNull().default(100),
+  education: money('education').notNull().default(100),
+  fitnessAndSports: money('fitness_and_sports').notNull().default(100),
+  pets: money('pets').notNull().default(100),
+  officeSupplies: money('office_supplies').notNull().default(100),
+  financialServices: money('financial_services').notNull().default(100),
+  other: money('other').notNull().default(100),
 })
 
 // define types
@@ -62,16 +67,22 @@ export const SelectBudgetSchema = createSelectSchema(budgets)
 // ====================
 
 // define table
-export const purchases = mysqlTable('purchases', {
-  id: varchar('id', { length: 36 }).primaryKey(),
-  receiptId: varchar('receipt_id', { length: 36 }).notNull(),
-  price: float('price').notNull(),
-  warrantyDate: timestamp('warranty_date'),
-  item: varchar('item', { length: 256 }),
-  returnDate: timestamp('return_date'),
-  category: mysqlEnum('category', CATEGORIES),
-  quantity: int('quantity').notNull().default(1),
-})
+export const purchases = mysqlTable(
+  'purchases',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    receiptId: varchar('receipt_id', { length: 36 })
+      .notNull()
+      .references(() => receipts.id, { onDelete: 'cascade' }),
+    price: money('price').notNull(),
+    warrantyDate: timestamp('warranty_date'),
+    item: varchar('item', { length: 256 }),
+    returnDate: timestamp('return_date'),
+    category: mysqlEnum('category', CATEGORIES),
+    quantity: int('quantity').notNull().default(1),
+  },
+  (table) => [index('purchases_receipt_id_idx').on(table.receiptId)]
+)
 
 // define types
 export type Purchase = typeof purchases.$inferSelect
@@ -92,20 +103,27 @@ export const purchasesRelations = relations(purchases, ({ one, many }) => ({
 // ====================
 
 // define table
-export const receipts = mysqlTable('receipts', {
-  id: varchar('id', { length: 36 }).primaryKey(),
-  imageUrl: varchar('image_url', { length: 256 }).notNull(),
-  createdAt: timestamp('created_at')
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp('updated_at')
-    .default(sql`CURRENT_TIMESTAMP`)
-    .onUpdateNow()
-    .notNull(),
-  userId: varchar('user_id', { length: 256 }).notNull(),
-  merchant: varchar('merchant', { length: 256 }).notNull(),
-  description: text('description'),
-})
+export const receipts = mysqlTable(
+  'receipts',
+  {
+    id: varchar('id', { length: 36 }).primaryKey(),
+    imageUrl: varchar('image_url', { length: 256 }).notNull(),
+    createdAt: timestamp('created_at')
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp('updated_at')
+      .default(sql`CURRENT_TIMESTAMP`)
+      .onUpdateNow()
+      .notNull(),
+    userId: varchar('user_id', { length: 256 }).notNull(),
+    merchant: varchar('merchant', { length: 256 }).notNull(),
+    description: text('description'),
+  },
+  (table) => [
+    index('receipts_user_updated_idx').on(table.userId, table.updatedAt),
+    index('receipts_user_created_idx').on(table.userId, table.createdAt),
+  ]
+)
 
 // define types
 export type Receipt = typeof receipts.$inferSelect
