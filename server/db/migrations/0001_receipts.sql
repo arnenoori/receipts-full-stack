@@ -1,4 +1,7 @@
--- RUN BEFORE MERGE, once, on the database the app uses.
+-- Run once, on the database the app uses, before this version goes live. The app
+-- also works without it: slower, and amounts above $9,999.99 lose cents.
+-- It DELETES items whose receipt is already gone. Look at them first, see below.
+--
 -- PlanetScale: turn on "Allow foreign key constraints" in the database settings
 -- first, or leave out the last statement. The app deletes a receipt's items
 -- itself, so it works either way.
