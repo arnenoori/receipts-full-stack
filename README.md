@@ -1,124 +1,75 @@
-Link to demo video:
+# Receipts
 
-[![Video](https://img.youtube/vi/-qDquOm4krM/maxresdefault.jpg)](https://youtu.be/-qDquOm4krM)
+Take a photo of a receipt. Receipts reads it, sorts what you bought into categories, and shows what is left of this month's budget. You can also ask it questions about your spending.
 
-</a>
-</p>
+Live at [receipts.boo](https://receipts.boo). There is also a [demo video from 2023](https://youtu.be/-qDquOm4krM), which shows the old design.
 
-<p align="center">
-<img src="https://img.shields.io/github/contributors/arnenoori/307-project" alt="GitHub contributors" />
-<img src="https://img.shields.io/github/issues/arnenoori/307-project" alt="GitHub issues" />
-<img src="https://img.shields.io/github/issues-pr/arnenoori/307-project" alt="GitHub pull request" />
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/receipt-dark.png">
+  <img src="assets/receipt-light.png" alt="A photo of a receipt next to its items, with the category, quantity and price of each and the total">
+</picture>
 
-<p></p>
-<p></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/budget-dark.png">
+  <img src="assets/budget-light.png" alt="The budget page: $1,309.44 left in December, and one line per category with what was spent, budgeted and left">
+</picture>
 
-## Project Blurb
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/receipts-dark.png">
+  <img src="assets/receipts-light.png" alt="The list of receipts with merchant, description, date and total">
+</picture>
 
+The receipts in these pictures are made up.
 
-Our project is a simple and smart app that makes it easy to keep track of your receipts and manage your money. Since the popular app Mint closed down, there's a gap in the market for a good financial tool. Our app fills this gap.
+## Run it
 
-Here's what it does:
+You need Node 22 and accounts with [PlanetScale](https://planetscale.com), [Clerk](https://clerk.com), [UploadThing](https://uploadthing.com) and [OpenAI](https://platform.openai.com). In PlanetScale, create a MySQL database and turn on "Allow foreign key constraints" in its settings.
 
-1. Scan Receipts Easily: Just scan your receipts with the app. It uses OpenAI's technology to read and store them quickly.
-2. Stay On Budget: The app shows you where your money goes, helping you stick to your budget.
-3. Ask Questions: Got questions about your spending? Ask the app's finance assistant for help.
-
-In short, our app makes it easy to track your spending and get better at managing your money.
-
-## 🔍 Table of Contents
-
-* [💻 Stack](#stack)
-
-* [📝 Project Summary](#project-summary)
-
-* [⚙️ Setting Up](#setting-up)
-
-* [🚀 Run Locally](#run-locally)
-
-* [🙌 Contributors](#contributors)
-
-* [📄 License](#license)
-
-## 💻 Stack
-
-- Framework - [Next.js 13](https://nextjs.org/13)
-- Language - [TypeScript](https://www.typescriptlang.org)
-- API Endpoints - [tRPC](https://trpc.io/)
-- Auth - [Clerk](https://clerk.com/)
-- Database - [PlanetScale](https://planetscale.com)
-- Deployment - [Vercel](https://vercel.com/docs/concepts/next.js/overview)
-- Styling - [Tailwind CSS](https://tailwindcss.com)
-- Components - [Tremor](https://www.tremor.so) & [Shadcn](https://ui.shadcn.com/)
-- ORM - [Drizzle](https://orm.drizzle.team/)
-- Linting - [ESLint](https://eslint.org)
-- Formatting - [Prettier](https://prettier.io)
-
-## ⚙️ Setting Up
-
-#### Your Environment Variable
-
-Create an developer account with PlanetScale, Clerk, UploadThing & OpenAI and then fill your keys in the .env.example file after renaming it to .env.local
-
-## 🚀 Run Locally
-1. Clone the 307-project repository:
 ```sh
-git clone https://github.com/arnenoori/307-project
-```
-2. Install the dependencies with one of the package managers listed below:
-```sh 
+git clone https://github.com/arnenoori/receipts-full-stack
+cd receipts-full-stack
 npm install
-```
-3. Start the development mode:
-```sh 
+cp .env.example .env.local   # then fill it in
+npm run db:push              # creates the tables in an empty database; answer Yes
 npm run dev
 ```
 
-## Contributing Guide
+The app opens at http://localhost:3000.
 
-```
-Style guidelines:
+An existing database gets its changes from the files in `server/db/migrations`, in order. Each file says what it does.
 
-Arrow Function Parentheses- Always include parentheses around a sole arrow function parameter
+## Check a change
 
-Quotes- Use single quotes instead of double quotes
+| Command | What it does |
+| --- | --- |
+| `npm run check-types` | TypeScript |
+| `npm run lint` | ESLint with the Next.js rules |
+| `npm test` | Tests, mostly about money and reading receipts |
+| `npm run build` | Production build; needs the settings from `.env.local` |
 
-Tab Width- Specifys the number of spaces per indentation-level, we are doing 2
+GitHub runs all four on every pull request.
 
-Trailing Commas- No trailing commas
+## Where things are
 
-Prettier Installation:
+| Path | What is there |
+| --- | --- |
+| `app/(landing)` | The home page. It needs no sign-in and is built once |
+| `app/s` | The app: receipts, budget and chat |
+| `app/api` | The endpoints for data, chat and uploads |
+| `middleware.ts`, `lib/paths.ts` | Which page needs a sign-in |
+| `server/api/routers` | What the pages can ask for and change |
+| `server/spending.ts` | This month's totals, for the budget page and the chat |
+| `server/openai.ts` | The one place that names the AI model |
+| `server/read-receipt.ts` | Turning a photo into a list of items |
+| `server/db/schema.ts` | The tables |
 
-Install through VS Code extensions. Search for Prettier - Code formatter
+It is a [Next.js](https://nextjs.org) app in TypeScript, with [tRPC](https://trpc.io) between the pages and the server, [Drizzle](https://orm.drizzle.team) for the database, and [Tailwind CSS](https://tailwindcss.com) with [shadcn/ui](https://ui.shadcn.com) for the interface.
 
-Or
+## Good to know
 
-Can also be installed in VS Code: Launch VS Code Quick Open (Ctrl+P), paste the following command, and press enter.
-ext install esbenp.prettier-vscode
-```
+- A receipt counts in the month it was added, and months run on UTC.
+- "Price each" times quantity is what a line costs. Goods sold by weight are stored as one item at the full price.
 
-## UI Prototype
+## Who made it
 
-![Alternative Text for Image](./assets/main-screen-receipts.png)
-
-![Alternative Text for Image](./assets/detailed-receipts-overview.png)
-
-![Alternative Text for Image](./assets/receipt-manual-entry-form.png)
-
-[UI Prototype](https://www.figma.com/file/JOfZyj1V5je28YghGy0eox/Receipts?type=design&mode=design)
-
-## UML
-
-<p align="center">
-<a href=https://github.com/arnenoori/307-project target="_blank">
-</a>
-</p>
-
-<img width="513" alt="Screenshot 2023-12-07 at 10 46 11 PM 2" src="https://github.com/arnenoori/receipts-full-stack/assets/81613773/c85d8ad8-e86c-49d7-8ef9-698315323f42">
-
-Last Updated: 12/7/23
-
-## Testing
-
-`npm test` runs the tests. `npm run check-types` and `npm run lint` check the code.
+Built in 2023 by [these people](https://github.com/arnenoori/receipts-full-stack/graphs/contributors) as a university project.
