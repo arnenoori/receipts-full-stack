@@ -23,5 +23,23 @@ test('falls back to defaults instead of failing on nonsense', () => {
   for (const pageSize of ['1e30', '101', '0'])
     assert.equal(parseTableState({ pageSize }).pageSize, 10)
   assert.equal(parseTableState({ sortDirection: 'up' }).sortDirection, 'desc')
-  assert.equal(parseTableState({ query: ['a', 'b'] }).query, undefined)
+})
+
+test('a setting typed twice counts once, the same on the server and in the browser', () => {
+  const inBrowser = new URLSearchParams(
+    'query=Costco&query=Target&pageSize=5&pageSize=20&page=2&page=x'
+  )
+  const onServer = {
+    query: ['Costco', 'Target'],
+    pageSize: ['5', '20'],
+    page: ['2', 'x'],
+  }
+  const state = parseTableState(inBrowser)
+  assert.deepEqual(state, parseTableState(onServer))
+  assert.deepEqual(state, {
+    query: 'Costco',
+    pageSize: 5,
+    page: 2,
+    sortDirection: 'desc',
+  })
 })

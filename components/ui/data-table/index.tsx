@@ -8,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { TableSearchParamsKeys } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { parseTableState } from '@/types/table-types'
 import {
@@ -33,10 +32,8 @@ export default function DataTable<TData>({
   data?: { items: TData[]; total: number }
 }) {
   const searchParams = useSearchParams()
-  const { page, pageSize, sortDirection } = parseTableState(
-    Object.fromEntries(searchParams)
-  )
-  const sortBy = searchParams.get(TableSearchParamsKeys.SortBy)
+  const { page, pageSize, sortBy, sortDirection } =
+    parseTableState(searchParams)
 
   const table = useReactTable({
     data: data?.items ?? [],
